@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { io, Socket } from 'socket.io-client';
 import { Send, UserCircle, MessageCircle, ImagePlus, Reply, X } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import { apiFetch, getToken } from '@/lib/api';
+import { apiFetch, getImageUrl, getToken } from '@/lib/api';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
@@ -220,7 +220,7 @@ export default function ChatPage() {
                 </div>
                 {n.avatarUrl ? (
                   <img
-                    src={`${API_URL}${n.avatarUrl}`}
+                    src={getImageUrl(n.avatarUrl)}
                     alt={n.displayName}
                     className="h-14 w-14 rounded-full object-cover ring-2 ring-[#7C6A9A]/30"
                   />
@@ -385,7 +385,7 @@ export default function ChatPage() {
                           )}
                           {m.imageUrl && (
                             <img
-                              src={`${API_URL}${m.imageUrl}`}
+                              src={getImageUrl(m.imageUrl)}
                               alt="Chat media"
                               className="mb-2 max-h-56 rounded-xl object-cover"
                             />
@@ -420,7 +420,7 @@ export default function ChatPage() {
 
               {imageUrl && (
                 <div className="flex items-center gap-2 border-t border-[#EFECE6] bg-[#FAF8F5] px-4 py-2">
-                  <img src={`${API_URL}${imageUrl}`} alt="Preview" className="h-12 w-12 rounded-lg object-cover" />
+                  <img src={getImageUrl(imageUrl)} alt="Preview" className="h-12 w-12 rounded-lg object-cover" />
                   <button type="button" onClick={() => setImageUrl(null)} className="text-xs text-red-500">
                     Remove
                   </button>

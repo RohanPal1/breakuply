@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, Flag, Heart, ImagePlus, MessageSquare, Send, Trash2, X } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import { apiFetch, getToken } from '@/lib/api';
+import { apiFetch, getImageUrl, getToken } from '@/lib/api';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
@@ -242,7 +242,7 @@ export default function CommunityPage() {
 
             {imageUrl && (
               <div className="relative mt-3 overflow-hidden rounded-2xl border border-[#E8E2D9]">
-                <img src={`${API_URL}${imageUrl}`} alt="Upload preview" className="max-h-64 w-full object-cover" />
+                <img src={getImageUrl(imageUrl)} alt="Upload preview" className="max-h-64 w-full object-cover" />
                 <button
                   type="button"
                   onClick={() => setImageUrl(null)}
@@ -344,7 +344,7 @@ export default function CommunityPage() {
 
                 {post.imageUrl && (
                   <img
-                    src={`${API_URL}${post.imageUrl}`}
+                    src={getImageUrl(post.imageUrl)}
                     alt="Post attachment"
                     className="mt-3 max-h-80 w-full rounded-2xl object-cover"
                   />
