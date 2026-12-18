@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { HeartHandshake, ShieldCheck, Sparkles, MessageCircleHeart, Users } from 'lucide-react';
-import { apiFetch, setToken } from '@/lib/api';
+import { apiFetch, getToken, setToken } from '@/lib/api';
 
 export default function HomePage() {
   const router = useRouter();
@@ -15,6 +15,12 @@ export default function HomePage() {
   const [otpPending, setOtpPending] = useState(false);
   const [otpCode, setOtpCode] = useState('');
   const [info, setInfo] = useState('');
+
+  useEffect(() => {
+    if (getToken()) {
+      router.replace('/discover');
+    }
+  }, [router]);
   const [displayName, setDisplayName] = useState('');
   const [isAdultVerified, setIsAdultVerified] = useState(false);
   const [error, setError] = useState('');
