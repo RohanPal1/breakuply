@@ -100,14 +100,14 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials.');
     }
 
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-    await this.redis.getClient().set(`email-otp:${email}`, code, 'EX', 900);
-    await this.emailService.sendOtp(email, code, 'Verify your Breakuply account');
-
+    const token = this.jwtService.sign({ sub: user.id, email: user.email });
     return {
-      requiresVerification: true,
-      email: user.email,
-      message: 'Verification code sent to your email.',
+      accessToken: token,
+      user: {
+        id: user.id,
+        email: user.email,
+        displayName: user.profile?.displayName,
+      },
     };
   }
 

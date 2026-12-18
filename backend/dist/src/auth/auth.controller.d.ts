@@ -26,9 +26,12 @@ export declare class AuthController {
         message: string;
     }>;
     login(dto: LoginDto): Promise<{
-        requiresVerification: boolean;
-        email: string | null;
-        message: string;
+        accessToken: string;
+        user: {
+            id: string;
+            email: string | null;
+            displayName: string | undefined;
+        };
     }>;
     verifyEmail(body: {
         email: string;

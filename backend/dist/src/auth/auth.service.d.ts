@@ -25,9 +25,12 @@ export declare class AuthService {
         message: string;
     }>;
     login(email: string, password: string): Promise<{
-        requiresVerification: boolean;
-        email: string | null;
-        message: string;
+        accessToken: string;
+        user: {
+            id: string;
+            email: string | null;
+            displayName: string | undefined;
+        };
     }>;
     forgotPassword(email: string): Promise<{
         message: string;
