@@ -8,18 +8,23 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
+var UploadService_1;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.UploadService = void 0;
 const common_1 = require("@nestjs/common");
 const config_1 = require("@nestjs/config");
 const fs_1 = require("fs");
 const path_1 = require("path");
-let UploadService = class UploadService {
+let UploadService = UploadService_1 = class UploadService {
     configService;
+    logger = new common_1.Logger(UploadService_1.name);
     constructor(configService) {
         this.configService = configService;
     }
     async uploadImage(file) {
+        if (!file || !file.buffer) {
+            throw new common_1.BadRequestException('Please upload a valid image (JPEG, PNG, WebP, GIF under 15MB).');
+        }
         const cloudName = this.configService.get('CLOUDINARY_CLOUD_NAME');
         const uploadPreset = this.configService.get('CLOUDINARY_UPLOAD_PRESET');
         if (cloudName && uploadPreset) {
@@ -35,6 +40,7 @@ let UploadService = class UploadService {
                 const data = (await res.json());
                 return data.secure_url;
             }
+            this.logger.warn(`Cloudinary upload failed (${res.status}): ${await res.text()}`);
         }
         const uploadsDir = (0, path_1.join)(process.cwd(), 'uploads');
         if (!(0, fs_1.existsSync)(uploadsDir)) {
@@ -46,7 +52,7 @@ let UploadService = class UploadService {
     }
 };
 exports.UploadService = UploadService;
-exports.UploadService = UploadService = __decorate([
+exports.UploadService = UploadService = UploadService_1 = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [config_1.ConfigService])
 ], UploadService);
