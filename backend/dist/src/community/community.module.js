@@ -8,6 +8,7 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.CommunityModule = void 0;
 const common_1 = require("@nestjs/common");
+const upload_service_1 = require("../common/upload.service");
 const community_controller_1 = require("./community.controller");
 const community_service_1 = require("./community.service");
 let CommunityModule = class CommunityModule {
@@ -16,7 +17,7 @@ exports.CommunityModule = CommunityModule;
 exports.CommunityModule = CommunityModule = __decorate([
     (0, common_1.Module)({
         controllers: [community_controller_1.CommunityController],
-        providers: [community_service_1.CommunityService],
+        providers: [community_service_1.CommunityService, upload_service_1.UploadService],
     })
 ], CommunityModule);
 //# sourceMappingURL=community.module.js.map

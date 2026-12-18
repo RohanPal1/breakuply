@@ -14,9 +14,9 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { PostVisibility } from '@prisma/client';
 import { IsBoolean, IsEnum, IsOptional, IsString, MinLength } from 'class-validator';
-import { diskStorage } from 'multer';
-import { extname } from 'path';
+import { memoryStorage } from 'multer';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { UploadService } from '../common/upload.service';
 import { CommunityService } from './community.service';
 
 class CreatePostDto {

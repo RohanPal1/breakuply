@@ -9,6 +9,26 @@ export class EmailService {
   constructor(private readonly configService: ConfigService) {}
 
   async sendOtp(to: string, code: string, subject: string): Promise<void> {
+    const resendKey = this.configService.get<string>('RESEND_API_KEY');
+    const from = this.configService.get<string>('EMAIL_FROM', 'Breakuply <onboarding@resend.dev>');
+
+    if (resendKey) {
+      await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [to],
+          subject,
+          html: `<p>Your Breakuply verification code is: <strong>${code}</strong></p><p>It expires in 15 minutes.</p>`,
+        }),
+      });
+      return;
+    }
+
     const user = this.configService.get<string>('SMTP_USER');
     const pass = this.configService.get<string>('SMTP_PASS');
 
@@ -17,16 +37,21 @@ export class EmailService {
       return;
     }
 
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: { user, pass },
-    });
+    try {
+      const transporter = nodemailer.createTransport({
+        service: 'gmail',
+        auth: { user, pass },
+        connectionTimeout: 5000,
+      });
 
-    await transporter.sendMail({
-      from: `Breakuply <${user}>`,
-      to,
-      subject,
-      html: `<p>Your Breakuply verification code is: <strong>${code}</strong></p><p>It expires in 15 minutes.</p>`,
-    });
+      await transporter.sendMail({
+        from: `Breakuply <${user}>`,
+        to,
+        subject,
+        html: `<p>Your Breakuply verification code is: <strong>${code}</strong></p><p>It expires in 15 minutes.</p>`,
+      });
+    } catch (err) {
+      this.logger.warn(`SMTP failed (${(err as Error).message}). [OTP] To: ${to} | Code: ${code}`);
+    }
   }
 }

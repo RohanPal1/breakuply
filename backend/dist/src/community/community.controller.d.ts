@@ -25,13 +25,13 @@ export declare class CommunityController {
         };
     }, dto: CreatePostDto): Promise<{
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
         topic: string;
         content: string;
         imageUrl: string | null;
         isAnonymous: boolean;
         visibility: import("@prisma/client").$Enums.PostVisibility;
+        createdAt: Date;
+        updatedAt: Date;
         authorId: string;
     }>;
     getFeed(req: {
@@ -87,9 +87,9 @@ export declare class CommunityController {
         };
     }, dto: CreateCommentDto): Promise<{
         id: string;
-        createdAt: Date;
         content: string;
         isAnonymous: boolean;
+        createdAt: Date;
         authorId: string;
         postId: string;
     }>;

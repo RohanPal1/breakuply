@@ -54,22 +54,46 @@ let EmailService = EmailService_1 = class EmailService {
         this.configService = configService;
     }
     async sendOtp(to, code, subject) {
+        const resendKey = this.configService.get('RESEND_API_KEY');
+        const from = this.configService.get('EMAIL_FROM', 'Breakuply <onboarding@resend.dev>');
+        if (resendKey) {
+            await fetch('https://api.resend.com/emails', {
+                method: 'POST',
+                headers: {
+                    Authorization: `Bearer ${resendKey}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    from,
+                    to: [to],
+                    subject,
+                    html: `<p>Your Breakuply verification code is: <strong>${code}</strong></p><p>It expires in 15 minutes.</p>`,
+                }),
+            });
+            return;
+        }
         const user = this.configService.get('SMTP_USER');
         const pass = this.configService.get('SMTP_PASS');
         if (!user || !pass) {
             this.logger.log(`[DEV OTP] To: ${to} | Subject: ${subject} | Code: ${code}`);
             return;
         }
-        const transporter = nodemailer.createTransport({
-            service: 'gmail',
-            auth: { user, pass },
-        });
-        await transporter.sendMail({
-            from: `Breakuply <${user}>`,
-            to,
-            subject,
-            html: `<p>Your Breakuply verification code is: <strong>${code}</strong></p><p>It expires in 15 minutes.</p>`,
-        });
+        try {
+            const transporter = nodemailer.createTransport({
+                service: 'gmail',
+                auth: { user, pass },
+                connectionTimeout: 5000,
+            });
+            await transporter.sendMail({
+                from: `Breakuply <${user}>`,
+                to,
+                subject,
+                html: `<p>Your Breakuply verification code is: <strong>${code}</strong></p><p>It expires in 15 minutes.</p>`,
+            });
+        }
+        catch (err) {
+            this.logger.warn(`SMTP failed (${err.message}). [OTP] To: ${to} | Code: ${code}`);
+        }
     }
 };
 exports.EmailService = EmailService;
