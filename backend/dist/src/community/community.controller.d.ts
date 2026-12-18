@@ -1,4 +1,5 @@
 import { PostVisibility } from '@prisma/client';
+import { UploadService } from '../common/upload.service';
 import { CommunityService } from './community.service';
 declare class CreatePostDto {
     topic: string;
@@ -13,12 +14,15 @@ declare class CreateCommentDto {
 }
 export declare class CommunityController {
     private readonly communityService;
-    constructor(communityService: CommunityService);
+    private readonly uploadService;
+    constructor(communityService: CommunityService, uploadService: UploadService);
     uploadImage(file: {
-        filename: string;
-    }): {
+        originalname: string;
+        mimetype: string;
+        buffer: Buffer;
+    }): Promise<{
         imageUrl: string;
-    };
+    }>;
     createPost(req: {
         user: {
             userId: string;

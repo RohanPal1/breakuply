@@ -17,7 +17,9 @@ const common_1 = require("@nestjs/common");
 const platform_express_1 = require("@nestjs/platform-express");
 const client_1 = require("@prisma/client");
 const class_validator_1 = require("class-validator");
+const multer_1 = require("multer");
 const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
+const upload_service_1 = require("../common/upload.service");
 const community_service_1 = require("./community.service");
 class CreatePostDto {
     topic;
@@ -66,11 +68,14 @@ __decorate([
 ], CreateCommentDto.prototype, "isAnonymous", void 0);
 let CommunityController = class CommunityController {
     communityService;
-    constructor(communityService) {
+    uploadService;
+    constructor(communityService, uploadService) {
         this.communityService = communityService;
+        this.uploadService = uploadService;
     }
-    uploadImage(file) {
-        return { imageUrl: `/uploads/${file.filename}` };
+    async uploadImage(file) {
+        const imageUrl = await this.uploadService.uploadImage(file);
+        return { imageUrl };
     }
     createPost(req, dto) {
         return this.communityService.createPost(req.user.userId, dto.topic, dto.content, dto.isAnonymous ?? true, dto.visibility ?? client_1.PostVisibility.PUBLIC, dto.imageUrl);
@@ -106,18 +111,12 @@ __decorate([
             const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
             cb(null, allowed.includes(file.mimetype));
         },
-        storage: diskStorage({
-            destination: './uploads',
-            filename: (_req, file, cb) => {
-                const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
-                cb(null, `${unique}${extname(file.originalname)}`);
-            },
-        }),
+        storage: (0, multer_1.memoryStorage)(),
     })),
     __param(0, (0, common_1.UploadedFile)()),
     __metadata("design:type", Function),
     __metadata("design:paramtypes", [Object]),
-    __metadata("design:returntype", void 0)
+    __metadata("design:returntype", Promise)
 ], CommunityController.prototype, "uploadImage", null);
 __decorate([
     (0, common_1.Post)('posts'),
@@ -185,6 +184,7 @@ __decorate([
 exports.CommunityController = CommunityController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('community'),
-    __metadata("design:paramtypes", [community_service_1.CommunityService])
+    __metadata("design:paramtypes", [community_service_1.CommunityService,
+        upload_service_1.UploadService])
 ], CommunityController);
 //# sourceMappingURL=community.controller.js.map

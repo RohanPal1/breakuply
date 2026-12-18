@@ -35,7 +35,10 @@ class CreateCommentDto {
 @UseGuards(JwtAuthGuard)
 @Controller('community')
 export class CommunityController {
-  constructor(private readonly communityService: CommunityService) {}
+  constructor(
+    private readonly communityService: CommunityService,
+    private readonly uploadService: UploadService,
+  ) {}
 
   @Post('upload')
   @UseInterceptors(
@@ -45,21 +48,14 @@ export class CommunityController {
         const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
         cb(null, allowed.includes(file.mimetype));
       },
-      storage: diskStorage({
-        destination: './uploads',
-        filename: (
-          _req: unknown,
-          file: { originalname: string },
-          cb: (error: Error | null, filename: string) => void,
-        ) => {
-          const unique = `${Date.now()}-${Math.round(Math.random() * 1e6)}`;
-          cb(null, `${unique}${extname(file.originalname)}`);
-        },
-      }),
+      storage: memoryStorage(),
     }),
   )
-  uploadImage(@UploadedFile() file: { filename: string }) {
-    return { imageUrl: `/uploads/${file.filename}` };
+  async uploadImage(
+    @UploadedFile() file: { originalname: string; mimetype: string; buffer: Buffer },
+  ) {
+    const imageUrl = await this.uploadService.uploadImage(file);
+    return { imageUrl };
   }
 
   @Post('posts')
