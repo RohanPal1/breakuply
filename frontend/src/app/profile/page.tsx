@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Camera, Edit3, Globe, Heart, Lock, MapPin, MessageSquare, ShieldCheck, Trash2, X } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import { apiFetch, getToken } from '@/lib/api';
+import { apiFetch, getImageUrl, getToken } from '@/lib/api';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
@@ -119,7 +119,7 @@ export default function ProfilePage() {
                 <div className="relative">
                   {data.profile?.avatarUrl ? (
                     <img
-                      src={`${API_URL}${data.profile.avatarUrl}`}
+                      src={getImageUrl(data.profile.avatarUrl)}
                       alt={data.profile.displayName}
                       className="h-24 w-24 rounded-full object-cover ring-4 ring-[#F3EFF8]"
                     />
@@ -248,7 +248,7 @@ export default function ProfilePage() {
                       {post.imageUrl && (
                         <Link href={`/posts/${post.id}`}>
                           <img
-                            src={`${API_URL}${post.imageUrl}`}
+                            src={getImageUrl(post.imageUrl)}
                             alt={post.topic}
                             className="h-40 w-full cursor-pointer object-cover transition hover:opacity-95"
                           />

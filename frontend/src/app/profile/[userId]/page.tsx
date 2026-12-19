@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Ban, Lock, MapPin } from 'lucide-react';
 import Navbar from '@/components/Navbar';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, getImageUrl } from '@/lib/api';
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 
@@ -77,7 +77,7 @@ function UserProfileContent() {
               <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-start">
                 {profile.avatarUrl ? (
                   <img
-                    src={`${API_URL}${profile.avatarUrl}`}
+                    src={getImageUrl(profile.avatarUrl)}
                     alt={profile.displayName}
                     className="h-24 w-24 rounded-full object-cover ring-4 ring-[#F3EFF8]"
                   />
@@ -167,7 +167,7 @@ function UserProfileContent() {
                       >
                         {post.imageUrl && (
                           <img
-                            src={`${API_URL}${post.imageUrl}`}
+                            src={getImageUrl(post.imageUrl)}
                             alt={post.topic}
                             className="h-40 w-full object-cover"
                           />
