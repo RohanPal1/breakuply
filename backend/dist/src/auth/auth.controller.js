@@ -16,6 +16,7 @@ exports.AuthController = void 0;
 const common_1 = require("@nestjs/common");
 const class_validator_1 = require("class-validator");
 const auth_service_1 = require("./auth.service");
+const jwt_auth_guard_1 = require("./jwt-auth.guard");
 class RegisterDto {
     email;
     password;
@@ -100,6 +101,9 @@ let AuthController = class AuthController {
     resetPassword(dto) {
         return this.authService.resetPassword(dto.email, dto.code, dto.newPassword);
     }
+    deleteAccount(req) {
+        return this.authService.deleteAccount(req.user.userId);
+    }
 };
 exports.AuthController = AuthController;
 __decorate([
@@ -144,6 +148,14 @@ __decorate([
     __metadata("design:paramtypes", [ResetPasswordDto]),
     __metadata("design:returntype", void 0)
 ], AuthController.prototype, "resetPassword", null);
+__decorate([
+    (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
+    (0, common_1.Delete)('account'),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], AuthController.prototype, "deleteAccount", null);
 exports.AuthController = AuthController = __decorate([
     (0, common_1.Controller)('auth'),
     __metadata("design:paramtypes", [auth_service_1.AuthService])

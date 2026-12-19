@@ -13,6 +13,10 @@ export declare class ProfileService {
         posts: {
             id: string;
             createdAt: Date;
+            _count: {
+                comments: number;
+                likes: number;
+            };
             topic: string;
             content: string;
             imageUrl: string | null;
@@ -42,13 +46,13 @@ export declare class ProfileService {
             id: string;
             createdAt: Date;
             updatedAt: Date;
-            userId: string;
             duration: string | null;
             breakupDate: Date | null;
             breakupReason: string | null;
             emotionalStage: string | null;
             tags: string[];
             isVisibleToMatches: boolean;
+            userId: string;
         } | null | undefined;
     }>;
     updateAvatar(userId: string, avatarUrl: string): Promise<{
@@ -134,12 +138,12 @@ export declare class ProfileService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        userId: string;
         duration: string | null;
         breakupDate: Date | null;
         breakupReason: string | null;
         emotionalStage: string | null;
         tags: string[];
         isVisibleToMatches: boolean;
+        userId: string;
     }>;
 }

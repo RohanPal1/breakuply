@@ -25,4 +25,24 @@ export class NotificationsService {
       data: { isRead: true },
     });
   }
+
+  async reengageInactiveUsers(days = 3) {
+    const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const inactiveUsers = await this.prisma.user.findMany({
+      where: { status: 'ACTIVE', updatedAt: { lt: cutoff } },
+      select: { id: true },
+      take: 100,
+    });
+
+    for (const u of inactiveUsers) {
+      await this.create(
+        u.id,
+        'REENGAGEMENT',
+        'New stories and people who understand are waiting for you on Breakuply.',
+        '/community',
+      );
+    }
+
+    return { notified: inactiveUsers.length };
+  }
 }

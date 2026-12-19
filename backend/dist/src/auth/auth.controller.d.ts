@@ -53,5 +53,12 @@ export declare class AuthController {
     resetPassword(dto: ResetPasswordDto): Promise<{
         message: string;
     }>;
+    deleteAccount(req: {
+        user: {
+            userId: string;
+        };
+    }): Promise<{
+        deleted: boolean;
+    }>;
 }
 export {};

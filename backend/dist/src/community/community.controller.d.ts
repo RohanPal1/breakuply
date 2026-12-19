@@ -28,14 +28,14 @@ export declare class CommunityController {
             userId: string;
         };
     }, dto: CreatePostDto): Promise<{
-        topic: string;
-        content: string;
-        isAnonymous: boolean;
-        visibility: import("@prisma/client").$Enums.PostVisibility;
-        imageUrl: string | null;
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        topic: string;
+        content: string;
+        imageUrl: string | null;
+        isAnonymous: boolean;
+        visibility: import("@prisma/client").$Enums.PostVisibility;
         authorId: string;
     }>;
     getFeed(req: {
@@ -56,6 +56,24 @@ export declare class CommunityController {
         savedByMe: boolean;
         createdAt: Date;
     }[]>;
+    getPost(postId: string, req: {
+        user: {
+            userId: string;
+        };
+    }): Promise<{
+        id: string;
+        authorId: string | null;
+        topic: string;
+        content: string;
+        imageUrl: string | null;
+        isAnonymous: boolean;
+        authorDisplayName: string;
+        commentCount: number;
+        likesCount: number;
+        likedByMe: boolean;
+        savedByMe: boolean;
+        createdAt: Date;
+    }>;
     toggleLike(postId: string, req: {
         user: {
             userId: string;
@@ -90,10 +108,10 @@ export declare class CommunityController {
             userId: string;
         };
     }, dto: CreateCommentDto): Promise<{
-        content: string;
-        isAnonymous: boolean;
         id: string;
         createdAt: Date;
+        content: string;
+        isAnonymous: boolean;
         authorId: string;
         postId: string;
     }>;
@@ -104,6 +122,13 @@ export declare class CommunityController {
         createdAt: Date;
     }[]>;
     deletePost(postId: string, req: {
+        user: {
+            userId: string;
+        };
+    }): Promise<{
+        deleted: boolean;
+    }>;
+    deleteComment(commentId: string, req: {
         user: {
             userId: string;
         };

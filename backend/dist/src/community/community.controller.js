@@ -83,6 +83,9 @@ let CommunityController = class CommunityController {
     getFeed(req, topic) {
         return this.communityService.getFeed(req.user.userId, topic);
     }
+    getPost(postId, req) {
+        return this.communityService.getPostById(postId, req.user.userId);
+    }
     toggleLike(postId, req) {
         return this.communityService.toggleLike(postId, req.user.userId);
     }
@@ -100,6 +103,9 @@ let CommunityController = class CommunityController {
     }
     deletePost(postId, req) {
         return this.communityService.deletePost(postId, req.user.userId);
+    }
+    deleteComment(commentId, req) {
+        return this.communityService.deleteComment(commentId, req.user.userId);
     }
 };
 exports.CommunityController = CommunityController;
@@ -134,6 +140,14 @@ __decorate([
     __metadata("design:paramtypes", [Object, String]),
     __metadata("design:returntype", void 0)
 ], CommunityController.prototype, "getFeed", null);
+__decorate([
+    (0, common_1.Get)('posts/:postId'),
+    __param(0, (0, common_1.Param)('postId')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], CommunityController.prototype, "getPost", null);
 __decorate([
     (0, common_1.Post)('posts/:postId/like'),
     __param(0, (0, common_1.Param)('postId')),
@@ -181,6 +195,14 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], CommunityController.prototype, "deletePost", null);
+__decorate([
+    (0, common_1.Delete)('comments/:commentId'),
+    __param(0, (0, common_1.Param)('commentId')),
+    __param(1, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object]),
+    __metadata("design:returntype", void 0)
+], CommunityController.prototype, "deleteComment", null);
 exports.CommunityController = CommunityController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('community'),

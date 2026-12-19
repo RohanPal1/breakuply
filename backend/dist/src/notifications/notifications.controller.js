@@ -27,6 +27,9 @@ let NotificationsController = class NotificationsController {
     markAllRead(req) {
         return this.notificationsService.markAllRead(req.user.userId);
     }
+    reengage() {
+        return this.notificationsService.reengageInactiveUsers(3);
+    }
 };
 exports.NotificationsController = NotificationsController;
 __decorate([
@@ -43,6 +46,12 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], NotificationsController.prototype, "markAllRead", null);
+__decorate([
+    (0, common_1.Post)('reengage'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], NotificationsController.prototype, "reengage", null);
 exports.NotificationsController = NotificationsController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('notifications'),

@@ -13,8 +13,8 @@ export declare class CirclesController {
     getMessages(slug: string): Promise<{
         id: string;
         createdAt: Date;
-        authorId: string;
         content: string;
+        authorId: string;
         circleSlug: string;
         authorName: string;
     }[]>;
@@ -25,8 +25,8 @@ export declare class CirclesController {
     }, dto: CircleMessageDto): Promise<{
         id: string;
         createdAt: Date;
-        authorId: string;
         content: string;
+        authorId: string;
         circleSlug: string;
         authorName: string;
     }>;

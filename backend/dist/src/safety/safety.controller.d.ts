@@ -25,8 +25,8 @@ export declare class SafetyController {
             userId: string;
         };
     }, reportedUserId: string, dto: ReportDto): Promise<{
-        status: import("@prisma/client").$Enums.ReportStatus;
         id: string;
+        status: import("@prisma/client").$Enums.ReportStatus;
         createdAt: Date;
         reason: string;
         details: string | null;
@@ -38,9 +38,9 @@ export declare class SafetyController {
             userId: string;
         };
     }, dto: FeedbackDto): Promise<{
-        message: string;
         id: string;
         createdAt: Date;
+        message: string;
         userId: string;
         category: string;
     }>;
@@ -49,9 +49,9 @@ export declare class SafetyController {
             userId: string;
         };
     }): Promise<{
-        message: string;
         id: string;
         createdAt: Date;
+        message: string;
         userId: string;
         category: string;
     }[]>;

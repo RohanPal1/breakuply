@@ -11,8 +11,8 @@ export declare class SafetyService {
         blockedId: string;
     }>;
     reportUser(reporterId: string, reportedUserId: string, reason: string, details?: string): Promise<{
-        status: import("@prisma/client").$Enums.ReportStatus;
         id: string;
+        status: import("@prisma/client").$Enums.ReportStatus;
         createdAt: Date;
         reason: string;
         details: string | null;
@@ -20,16 +20,16 @@ export declare class SafetyService {
         reportedUserId: string;
     }>;
     submitFeedback(userId: string, category: string, message: string): Promise<{
-        message: string;
         id: string;
         createdAt: Date;
+        message: string;
         userId: string;
         category: string;
     }>;
     getMyFeedback(userId: string): Promise<{
-        message: string;
         id: string;
         createdAt: Date;
+        message: string;
         userId: string;
         category: string;
     }[]>;

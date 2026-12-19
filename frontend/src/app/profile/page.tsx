@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Camera, Edit3, Globe, Lock, MapPin, ShieldCheck } from 'lucide-react';
+import { Camera, Edit3, Globe, Heart, Lock, MapPin, MessageSquare, ShieldCheck, Trash2, X } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { apiFetch, getToken } from '@/lib/api';
 
@@ -14,6 +14,7 @@ interface UserPost {
   content: string;
   imageUrl?: string | null;
   createdAt: string;
+  _count?: { likes: number; comments: number };
 }
 
 interface UserProfileData {
@@ -41,6 +42,9 @@ interface UserProfileData {
 export default function ProfilePage() {
   const [data, setData] = useState<UserProfileData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [openPostId, setOpenPostId] = useState<string | null>(null);
+  const [modalPost, setModalPost] = useState<UserPost | null>(null);
+  const [comments, setComments] = useState<Record<string, { id: string; content: string; authorDisplayName: string }[]>>({});
 
   const loadProfile = () => {
     apiFetch<UserProfileData>('/profile/me')
@@ -72,6 +76,27 @@ export default function ProfilePage() {
       method: 'PUT',
       body: JSON.stringify({ isPublic: !data.profile.isPublic }),
     });
+    loadProfile();
+  };
+
+  const toggleComments = async (postId: string) => {
+    if (openPostId === postId) {
+      setOpenPostId(null);
+      return;
+    }
+    setOpenPostId(postId);
+    const list = await apiFetch<{ id: string; content: string; authorDisplayName: string }[]>(
+      `/community/posts/${postId}/comments`,
+    ).catch(() => []);
+    setComments((prev) => ({ ...prev, [postId]: list }));
+  };
+
+  const deleteComment = async (postId: string, commentId: string) => {
+    await apiFetch(`/community/comments/${commentId}`, { method: 'DELETE' });
+    setComments((prev) => ({
+      ...prev,
+      [postId]: (prev[postId] ?? []).filter((c) => c.id !== commentId),
+    }));
     loadProfile();
   };
 
@@ -159,6 +184,12 @@ export default function ProfilePage() {
                       >
                         <Edit3 className="h-3.5 w-3.5" /> Edit
                       </Link>
+                      <Link
+                        href="/settings"
+                        className="flex items-center gap-1.5 rounded-full border border-[#E2DDD5] px-3.5 py-1.5 text-xs font-medium text-[#5A5560] hover:bg-[#FAF8F5]"
+                      >
+                        Settings
+                      </Link>
                     </div>
                   </div>
 
@@ -215,23 +246,140 @@ export default function ProfilePage() {
                       className="overflow-hidden rounded-2xl border border-[#E8E2D9] bg-white"
                     >
                       {post.imageUrl && (
-                        <img
-                          src={`${API_URL}${post.imageUrl}`}
-                          alt={post.topic}
-                          className="h-40 w-full object-cover"
-                        />
+                        <Link href={`/posts/${post.id}`}>
+                          <img
+                            src={`${API_URL}${post.imageUrl}`}
+                            alt={post.topic}
+                            className="h-40 w-full cursor-pointer object-cover transition hover:opacity-95"
+                          />
+                        </Link>
                       )}
                       <div className="p-3.5">
                         <span className="rounded-full bg-[#F3EFF8] px-2 py-0.5 text-[10px] font-semibold text-[#7C6A9A]">
                           {post.topic}
                         </span>
                         <p className="mt-2 line-clamp-3 text-xs text-[#3D3944]">{post.content}</p>
+                        <div className="mt-3 flex items-center gap-4 border-t border-[#EFECE6] pt-2 text-[11px] text-[#7A7480]">
+                          <span className="flex items-center gap-1">
+                            <Heart className="h-3.5 w-3.5 text-[#C85A5A]" />
+                            {post._count?.likes ?? 0}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => toggleComments(post.id)}
+                            className="flex items-center gap-1 hover:text-[#2D2A32]"
+                          >
+                            <MessageSquare className="h-3.5 w-3.5 text-[#7C6A9A]" />
+                            {post._count?.comments ?? 0}
+                          </button>
+                        </div>
+                        {openPostId === post.id && (
+                          <div className="mt-3 space-y-2 border-t border-[#EFECE6] pt-2.5">
+                            {(comments[post.id] ?? []).length === 0 ? (
+                              <p className="text-[11px] text-[#7A7480]">No comments yet.</p>
+                            ) : (
+                              (comments[post.id] ?? []).map((c) => (
+                                <div
+                                  key={c.id}
+                                  className="flex items-start justify-between gap-2 rounded-xl bg-[#FAF8F5] px-2.5 py-1.5 text-[11px]"
+                                >
+                                  <div>
+                                    <span className="font-semibold text-[#2D2A32]">
+                                      {c.authorDisplayName}:{' '}
+                                    </span>
+                                    <span className="text-[#3D3944]">{c.content}</span>
+                                  </div>
+                                  <button
+                                    type="button"
+                                    onClick={() => deleteComment(post.id, c.id)}
+                                    title="Delete comment"
+                                    className="shrink-0 text-[#9E98A6] hover:text-red-500"
+                                  >
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}
                 </div>
               )}
             </section>
+          </div>
+        )}
+
+        {/* Instagram-style Fullscreen Post Modal */}
+        {modalPost && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs">
+            <div className="relative grid max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-3xl bg-white shadow-2xl md:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setModalPost(null)}
+                className="absolute right-3 top-3 z-10 rounded-full bg-black/50 p-1.5 text-white hover:bg-black/70"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              {modalPost.imageUrl && (
+                <div className="flex items-center justify-center bg-black">
+                  <img
+                    src={`${API_URL}${modalPost.imageUrl}`}
+                    alt={modalPost.topic}
+                    className="max-h-[75vh] w-full object-contain"
+                  />
+                </div>
+              )}
+
+              <div className="flex flex-col justify-between p-6">
+                <div>
+                  <span className="rounded-full bg-[#F3EFF8] px-3 py-1 text-xs font-semibold text-[#7C6A9A]">
+                    {modalPost.topic}
+                  </span>
+                  <p className="mt-3 text-sm text-[#2D2A32]">{modalPost.content}</p>
+                  <div className="mt-4 flex items-center gap-4 border-y border-[#EFECE6] py-2.5 text-xs text-[#7A7480]">
+                    <span className="flex items-center gap-1.5">
+                      <Heart className="h-4 w-4 text-[#C85A5A]" />
+                      {modalPost._count?.likes ?? 0} likes
+                    </span>
+                    <span className="flex items-center gap-1.5">
+                      <MessageSquare className="h-4 w-4 text-[#7C6A9A]" />
+                      {modalPost._count?.comments ?? 0} comments
+                    </span>
+                  </div>
+
+                  <div className="mt-4 max-h-56 space-y-2 overflow-y-auto">
+                    {(comments[modalPost.id] ?? []).length === 0 ? (
+                      <p className="text-xs text-[#7A7480]">No comments yet.</p>
+                    ) : (
+                      (comments[modalPost.id] ?? []).map((c) => (
+                        <div
+                          key={c.id}
+                          className="flex items-start justify-between gap-2 rounded-xl bg-[#FAF8F5] px-3 py-2 text-xs"
+                        >
+                          <div>
+                            <span className="font-semibold text-[#2D2A32]">
+                              {c.authorDisplayName}:{' '}
+                            </span>
+                            <span className="text-[#3D3944]">{c.content}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => deleteComment(modalPost.id, c.id)}
+                            title="Delete comment"
+                            className="shrink-0 text-[#9E98A6] hover:text-red-500"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         )}
       </main>

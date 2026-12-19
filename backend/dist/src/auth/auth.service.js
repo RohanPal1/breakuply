@@ -171,6 +171,10 @@ let AuthService = class AuthService {
         await this.redis.del(`pwd-reset:${email}`);
         return { message: 'Password updated successfully.' };
     }
+    async deleteAccount(userId) {
+        await this.prisma.user.delete({ where: { id: userId } });
+        return { deleted: true };
+    }
 };
 exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([

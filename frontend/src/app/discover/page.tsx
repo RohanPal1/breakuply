@@ -57,7 +57,7 @@ export default function DiscoverPage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5]">
       <Navbar />
-      <main className="mx-auto max-w-2xl px-4 py-8">
+      <main className="mx-auto max-w-6xl px-4 py-8">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="text-2xl font-bold text-[#2D2A32]">Discover People</h1>
@@ -96,16 +96,16 @@ export default function DiscoverPage() {
             </p>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {matches.map((m) => {
               const sent = sentIds.has(m.userId);
               return (
                 <article
                   key={m.userId}
-                  className="overflow-hidden rounded-3xl border border-[#E8E2D9] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+                  className="flex flex-col overflow-hidden rounded-3xl border border-[#E8E2D9] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
                 >
-                  <div className="h-2 bg-gradient-to-r from-[#7C6A9A] via-[#9D8BB8] to-[#6B8E6B]" />
-                  <div className="p-6">
+                  <div className="h-2 shrink-0 bg-gradient-to-r from-[#7C6A9A] via-[#9D8BB8] to-[#6B8E6B]" />
+                  <div className="flex flex-1 flex-col p-6">
                   <div className="flex items-center justify-between">
                     <Link href={`/profile/${m.userId}`} className="flex items-center gap-3">
                       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F3EFF8] to-[#E6EEF8] text-base font-bold text-[#7C6A9A] ring-2 ring-[#7C6A9A]/15">
@@ -145,7 +145,7 @@ export default function DiscoverPage() {
                     </div>
                   )}
 
-                  <div className="mt-5 flex gap-2 border-t border-[#EFECE6] pt-4">
+                  <div className="mt-auto flex gap-2 border-t border-[#EFECE6] pt-4">
                     <Link
                       href={`/profile/${m.userId}`}
                       className="flex-1 rounded-xl border border-[#E2DDD5] py-2 text-center text-xs font-semibold text-[#5A5560] hover:bg-[#FAF8F5]"

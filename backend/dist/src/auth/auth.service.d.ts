@@ -38,4 +38,7 @@ export declare class AuthService {
     resetPassword(email: string, code: string, newPassword: string): Promise<{
         message: string;
     }>;
+    deleteAccount(userId: string): Promise<{
+        deleted: boolean;
+    }>;
 }

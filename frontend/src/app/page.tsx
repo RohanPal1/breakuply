@@ -169,8 +169,8 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Right 3D Glassmorphic Auth Card */}
-        <div className="mx-auto w-full max-w-md rounded-3xl border border-white/25 bg-white/10 p-8 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.35)] backdrop-blur-2xl">
+        {/* Right 3D Glassmorphic Auth Card (First on mobile for instant access) */}
+        <div className="order-first mx-auto w-full max-w-md rounded-3xl border border-white/25 bg-white/10 p-8 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(255,255,255,0.35)] backdrop-blur-2xl lg:order-last">
           <div className="mb-6 flex items-center justify-center gap-2.5">
             <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#9D82D8] to-[#6B8E6B] text-white shadow-lg shadow-[#9D82D8]/30">
               <HeartHandshake className="h-5 w-5" />

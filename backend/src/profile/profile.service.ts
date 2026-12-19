@@ -34,7 +34,14 @@ export class ProfileService {
       this.prisma.post.findMany({
         where: { authorId: userId },
         orderBy: { createdAt: 'desc' },
-        select: { id: true, topic: true, content: true, imageUrl: true, createdAt: true },
+        select: {
+          id: true,
+          topic: true,
+          content: true,
+          imageUrl: true,
+          createdAt: true,
+          _count: { select: { likes: true, comments: true } },
+        },
       }),
     ]);
 

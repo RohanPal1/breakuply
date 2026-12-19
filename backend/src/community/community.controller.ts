@@ -75,6 +75,11 @@ export class CommunityController {
     return this.communityService.getFeed(req.user.userId, topic);
   }
 
+  @Get('posts/:postId')
+  getPost(@Param('postId') postId: string, @Req() req: { user: { userId: string } }) {
+    return this.communityService.getPostById(postId, req.user.userId);
+  }
+
   @Post('posts/:postId/like')
   toggleLike(@Param('postId') postId: string, @Req() req: { user: { userId: string } }) {
     return this.communityService.toggleLike(postId, req.user.userId);
@@ -112,5 +117,10 @@ export class CommunityController {
   @Delete('posts/:postId')
   deletePost(@Param('postId') postId: string, @Req() req: { user: { userId: string } }) {
     return this.communityService.deletePost(postId, req.user.userId);
+  }
+
+  @Delete('comments/:commentId')
+  deleteComment(@Param('commentId') commentId: string, @Req() req: { user: { userId: string } }) {
+    return this.communityService.deleteComment(commentId, req.user.userId);
   }
 }

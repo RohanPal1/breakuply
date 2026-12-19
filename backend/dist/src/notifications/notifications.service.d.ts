@@ -21,4 +21,7 @@ export declare class NotificationsService {
         isRead: boolean;
     }[]>;
     markAllRead(userId: string): Promise<import("@prisma/client").Prisma.BatchPayload>;
+    reengageInactiveUsers(days?: number): Promise<{
+        notified: number;
+    }>;
 }

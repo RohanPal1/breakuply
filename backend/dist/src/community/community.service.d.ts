@@ -55,7 +55,24 @@ export declare class CommunityService {
         authorId: string;
         postId: string;
     }>;
+    getPostById(postId: string, userId: string): Promise<{
+        id: string;
+        authorId: string | null;
+        topic: string;
+        content: string;
+        imageUrl: string | null;
+        isAnonymous: boolean;
+        authorDisplayName: string;
+        commentCount: number;
+        likesCount: number;
+        likedByMe: boolean;
+        savedByMe: boolean;
+        createdAt: Date;
+    }>;
     deletePost(postId: string, userId: string): Promise<{
+        deleted: boolean;
+    }>;
+    deleteComment(commentId: string, userId: string): Promise<{
         deleted: boolean;
     }>;
     getComments(postId: string): Promise<{

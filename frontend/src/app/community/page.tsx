@@ -177,7 +177,7 @@ export default function CommunityPage() {
   return (
     <div className="min-h-screen bg-[#FAF8F5]">
       <Navbar />
-      <main className="mx-auto max-w-2xl px-4 py-8">
+      <main className="mx-auto max-w-5xl px-4 py-8">
         <div className="mb-6 flex items-center justify-between">
           <div>
             <h1 className="text-2xl font-bold text-[#2D2A32]">Community Feed</h1>
@@ -290,7 +290,7 @@ export default function CommunityPage() {
           </div>
         )}
 
-        <div className="space-y-5">
+        <div className="grid gap-5 md:grid-cols-2">
           {posts.map((post) => {
             const isOpen = openPostId === post.id;
             const postComments = comments[post.id] ?? [];
@@ -299,7 +299,7 @@ export default function CommunityPage() {
               <article
                 key={post.id}
                 id={`post-${post.id}`}
-                className="rounded-3xl border border-[#E8E2D9] bg-white p-6 shadow-sm transition hover:shadow-md"
+                className="flex flex-col rounded-3xl border border-[#E8E2D9] bg-white p-6 shadow-sm transition hover:shadow-md"
               >
                 <div className="flex items-center justify-between text-xs text-[#7A7480]">
                   {post.authorId ? (
@@ -343,14 +343,16 @@ export default function CommunityPage() {
                 <p className="mt-3 text-sm leading-relaxed text-[#3D3944]">{post.content}</p>
 
                 {post.imageUrl && (
-                  <img
-                    src={getImageUrl(post.imageUrl)}
-                    alt="Post attachment"
-                    className="mt-3 max-h-80 w-full rounded-2xl object-cover"
-                  />
+                  <Link href={`/posts/${post.id}`}>
+                    <img
+                      src={getImageUrl(post.imageUrl)}
+                      alt="Post attachment"
+                      className="mt-3 mb-4 h-64 w-full cursor-pointer rounded-2xl object-cover transition hover:opacity-95"
+                    />
+                  </Link>
                 )}
 
-                <div className="mt-4 flex items-center justify-between border-t border-[#EFECE6] pt-3 text-xs text-[#7A7480]">
+                <div className="mt-auto flex items-center justify-between border-t border-[#EFECE6] pt-3 text-xs text-[#7A7480]">
                   <div className="flex items-center gap-4">
                     <button
                       onClick={() => toggleLike(post.id)}

@@ -31,10 +31,14 @@ export declare class ProfileController {
         postsCount: number;
         posts: {
             id: string;
+            createdAt: Date;
+            _count: {
+                comments: number;
+                likes: number;
+            };
             topic: string;
             content: string;
             imageUrl: string | null;
-            createdAt: Date;
         }[];
         id?: string | undefined;
         email?: string | null | undefined;
@@ -43,7 +47,6 @@ export declare class ProfileController {
             id: string;
             createdAt: Date;
             updatedAt: Date;
-            userId: string;
             displayName: string;
             avatarUrl: string | null;
             isPublic: boolean;
@@ -56,18 +59,19 @@ export declare class ProfileController {
             communicationPref: string;
             connectionModes: import("@prisma/client").$Enums.ConnectionMode[];
             showLocation: boolean;
+            userId: string;
         } | null | undefined;
         breakupProfile?: {
             id: string;
             createdAt: Date;
             updatedAt: Date;
-            userId: string;
             duration: string | null;
             breakupDate: Date | null;
             breakupReason: string | null;
             emotionalStage: string | null;
             tags: string[];
             isVisibleToMatches: boolean;
+            userId: string;
         } | null | undefined;
     }>;
     getPublicProfile(req: {
@@ -84,10 +88,10 @@ export declare class ProfileController {
         postsCount: number;
         posts: {
             id: string;
+            createdAt: Date;
             topic: string;
             content: string;
             imageUrl: string | null;
-            createdAt: Date;
         }[];
         city: string | null;
         bio: string | null;
@@ -108,7 +112,6 @@ export declare class ProfileController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        userId: string;
         displayName: string;
         avatarUrl: string | null;
         isPublic: boolean;
@@ -121,6 +124,7 @@ export declare class ProfileController {
         communicationPref: string;
         connectionModes: import("@prisma/client").$Enums.ConnectionMode[];
         showLocation: boolean;
+        userId: string;
     }>;
     uploadAvatar(req: {
         user: {
@@ -132,7 +136,6 @@ export declare class ProfileController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        userId: string;
         displayName: string;
         avatarUrl: string | null;
         isPublic: boolean;
@@ -145,6 +148,7 @@ export declare class ProfileController {
         communicationPref: string;
         connectionModes: import("@prisma/client").$Enums.ConnectionMode[];
         showLocation: boolean;
+        userId: string;
     }>;
     updateBreakupProfile(req: {
         user: {
@@ -154,13 +158,13 @@ export declare class ProfileController {
         id: string;
         createdAt: Date;
         updatedAt: Date;
-        userId: string;
         duration: string | null;
         breakupDate: Date | null;
         breakupReason: string | null;
         emotionalStage: string | null;
         tags: string[];
         isVisibleToMatches: boolean;
+        userId: string;
     }>;
 }
 export {};

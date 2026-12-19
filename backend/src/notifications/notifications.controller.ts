@@ -16,4 +16,9 @@ export class NotificationsController {
   markAllRead(@Req() req: { user: { userId: string } }) {
     return this.notificationsService.markAllRead(req.user.userId);
   }
+
+  @Post('reengage')
+  reengage() {
+    return this.notificationsService.reengageInactiveUsers(3);
+  }
 }

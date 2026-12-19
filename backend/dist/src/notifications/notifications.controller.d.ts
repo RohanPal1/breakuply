@@ -20,4 +20,7 @@ export declare class NotificationsController {
             userId: string;
         };
     }): Promise<import("@prisma/client").Prisma.BatchPayload>;
+    reengage(): Promise<{
+        notified: number;
+    }>;
 }

@@ -135,11 +135,52 @@ export class CommunityService {
     return comment;
   }
 
+  async getPostById(postId: string, userId: string) {
+    const post = await this.prisma.post.findUnique({
+      where: { id: postId },
+      include: {
+        author: { select: { id: true, profile: { select: { displayName: true } } } },
+        _count: { select: { comments: true, likes: true } },
+        likes: { where: { userId }, select: { id: true } },
+        savedBy: { where: { userId }, select: { id: true } },
+      },
+    });
+    if (!post) throw new NotFoundException('Post not found.');
+
+    return {
+      id: post.id,
+      authorId: post.isAnonymous ? null : post.authorId,
+      topic: post.topic,
+      content: post.content,
+      imageUrl: post.imageUrl,
+      isAnonymous: post.isAnonymous,
+      authorDisplayName: post.isAnonymous ? 'Anonymous' : post.author.profile?.displayName ?? 'Member',
+      commentCount: post._count.comments,
+      likesCount: post._count.likes,
+      likedByMe: post.likes.length > 0,
+      savedByMe: post.savedBy.length > 0,
+      createdAt: post.createdAt,
+    };
+  }
+
   async deletePost(postId: string, userId: string) {
     const post = await this.prisma.post.findUnique({ where: { id: postId } });
     if (!post) throw new NotFoundException('Post not found.');
     if (post.authorId !== userId) throw new ForbiddenException('Not authorized.');
     await this.prisma.post.delete({ where: { id: postId } });
+    return { deleted: true };
+  }
+
+  async deleteComment(commentId: string, userId: string) {
+    const comment = await this.prisma.comment.findUnique({
+      where: { id: commentId },
+      include: { post: { select: { authorId: true } } },
+    });
+    if (!comment) throw new NotFoundException('Comment not found.');
+    if (comment.authorId !== userId && comment.post.authorId !== userId) {
+      throw new ForbiddenException('Not authorized to delete this comment.');
+    }
+    await this.prisma.comment.delete({ where: { id: commentId } });
     return { deleted: true };
   }
 

@@ -56,7 +56,7 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E8E2D9]/80 bg-white/80 backdrop-blur-lg">
+    <header className="sticky top-0 z-30 border-b border-white/60 bg-white/70 shadow-xs backdrop-blur-xl">
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-3 sm:px-4">
         <Link href="/discover" className="flex shrink-0 items-center gap-2 text-base font-bold text-[#231F29] sm:text-lg">
           <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#7C6A9A] to-[#5B8266] text-white shadow-xs">
