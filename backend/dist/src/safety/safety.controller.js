@@ -60,6 +60,12 @@ let SafetyController = class SafetyController {
     getMyFeedback(req) {
         return this.safetyService.getMyFeedback(req.user.userId);
     }
+    getAllReports() {
+        return this.safetyService.getAllReports();
+    }
+    getAllFeedback() {
+        return this.safetyService.getAllFeedback();
+    }
 };
 exports.SafetyController = SafetyController;
 __decorate([
@@ -94,6 +100,18 @@ __decorate([
     __metadata("design:paramtypes", [Object]),
     __metadata("design:returntype", void 0)
 ], SafetyController.prototype, "getMyFeedback", null);
+__decorate([
+    (0, common_1.Get)('admin/reports'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], SafetyController.prototype, "getAllReports", null);
+__decorate([
+    (0, common_1.Get)('admin/feedback'),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", []),
+    __metadata("design:returntype", void 0)
+], SafetyController.prototype, "getAllFeedback", null);
 exports.SafetyController = SafetyController = __decorate([
     (0, common_1.UseGuards)(jwt_auth_guard_1.JwtAuthGuard),
     (0, common_1.Controller)('safety'),

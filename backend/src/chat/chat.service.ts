@@ -49,6 +49,18 @@ export class ChatService {
     return conn;
   }
 
+  async removeConnection(userId: string, targetUserId: string) {
+    await this.prisma.connection.deleteMany({
+      where: {
+        OR: [
+          { senderId: userId, receiverId: targetUserId },
+          { senderId: targetUserId, receiverId: userId },
+        ],
+      },
+    });
+    return { removed: true };
+  }
+
   async respondToConnection(userId: string, connectionId: string, accept: boolean) {
     const conn = await this.prisma.connection.findUnique({ where: { id: connectionId } });
     if (!conn) throw new NotFoundException('Connection request not found.');

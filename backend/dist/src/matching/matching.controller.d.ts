@@ -6,5 +6,5 @@ export declare class MatchingController {
         user: {
             userId: string;
         };
-    }, city?: string): Promise<import("./matching.service").MatchRecommendation[]>;
+    }, city?: string, gender?: string, name?: string): Promise<import("./matching.service").MatchRecommendation[]>;
 }

@@ -22,15 +22,42 @@ export declare class SafetyService {
     submitFeedback(userId: string, category: string, message: string): Promise<{
         id: string;
         createdAt: Date;
-        message: string;
         userId: string;
+        message: string;
         category: string;
     }>;
     getMyFeedback(userId: string): Promise<{
         id: string;
         createdAt: Date;
-        message: string;
         userId: string;
+        message: string;
+        category: string;
+    }[]>;
+    getAllReports(): Promise<({
+        reporter: {
+            profile: {
+                displayName: string;
+            } | null;
+        };
+        reportedUser: {
+            profile: {
+                displayName: string;
+            } | null;
+        };
+    } & {
+        id: string;
+        status: import("@prisma/client").$Enums.ReportStatus;
+        createdAt: Date;
+        reason: string;
+        details: string | null;
+        reporterId: string;
+        reportedUserId: string;
+    })[]>;
+    getAllFeedback(): Promise<{
+        id: string;
+        createdAt: Date;
+        userId: string;
+        message: string;
         category: string;
     }[]>;
 }

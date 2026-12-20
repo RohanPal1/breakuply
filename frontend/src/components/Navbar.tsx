@@ -40,12 +40,17 @@ export default function Navbar() {
   const [unreadMessages, setUnreadMessages] = useState(0);
 
   useEffect(() => {
-    apiFetch<NotificationItem[]>('/notifications')
-      .then(setNotifications)
-      .catch(() => {});
-    apiFetch<{ count: number }>('/chat/unread-count')
-      .then((d) => setUnreadMessages(d.count))
-      .catch(() => {});
+    const fetchCounts = () => {
+      apiFetch<NotificationItem[]>('/notifications')
+        .then(setNotifications)
+        .catch(() => {});
+      apiFetch<{ count: number }>('/chat/unread-count')
+        .then((d) => setUnreadMessages(d.count))
+        .catch(() => {});
+    };
+    fetchCounts();
+    const interval = setInterval(fetchCounts, 15000);
+    return () => clearInterval(interval);
   }, [pathname]);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;

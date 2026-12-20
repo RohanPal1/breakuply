@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { io, Socket } from 'socket.io-client';
-import { Send, UserCircle, MessageCircle, ImagePlus, Reply, X } from 'lucide-react';
+import { ArrowLeft, Send, UserCircle, MessageCircle, ImagePlus, Reply, X } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { apiFetch, getImageUrl, getToken } from '@/lib/api';
 
@@ -64,6 +64,11 @@ export default function ChatPage() {
         setConversations(convs);
         setNotes(nts);
         socket.emit('registerUser', { userId: me.id });
+        const targetUserId = new URLSearchParams(window.location.search).get('userId');
+        if (targetUserId) {
+          const match = convs.find((c) => c.members.some((m) => m.user.id === targetUserId));
+          if (match) setActiveConvId(match.id);
+        }
       })
       .catch(() => {});
 
@@ -239,8 +244,12 @@ export default function ChatPage() {
       </div>
 
       <main className="mx-auto grid max-w-5xl gap-5 px-4 pb-6 md:grid-cols-3">
-        {/* Sidebar: Conversations */}
-        <div className="rounded-3xl border border-[#E8E2D9] bg-white p-4">
+        {/* Sidebar: Conversations (hidden on mobile when a chat is open) */}
+        <div
+          className={`rounded-3xl border border-[#E8E2D9] bg-white p-4 ${
+            activeConvId ? 'hidden md:block' : 'block'
+          }`}
+        >
           <h2 className="mb-3 px-2 text-xs font-semibold uppercase tracking-wider text-[#7A7480]">
             Conversations
           </h2>
@@ -301,8 +310,12 @@ export default function ChatPage() {
           )}
         </div>
 
-        {/* Main Chat Area */}
-        <div className="flex h-[580px] flex-col overflow-hidden rounded-3xl border border-[#E8E2D9] bg-white md:col-span-2">
+        {/* Main Chat Area (hidden on mobile when no chat is selected) */}
+        <div
+          className={`flex h-[580px] flex-col overflow-hidden rounded-3xl border border-[#E8E2D9] bg-white md:col-span-2 ${
+            activeConvId ? 'flex' : 'hidden md:flex'
+          }`}
+        >
           {!activeConv ? (
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
               <div className="mb-3 flex h-16 w-16 items-center justify-center rounded-full bg-[#F3EFF8] text-[#7C6A9A]">
@@ -317,6 +330,14 @@ export default function ChatPage() {
             <>
               <div className="flex items-center justify-between border-b border-[#EFECE6] px-5 py-3.5">
                 <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setActiveConvId(null)}
+                    className="rounded-full p-1 text-[#5A5560] hover:bg-[#FAF8F5] md:hidden"
+                    title="Back to conversations"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
                   <div className="relative">
                     <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F3EFF8] text-sm font-bold text-[#7C6A9A]">
                       {partnerName.charAt(0).toUpperCase()}

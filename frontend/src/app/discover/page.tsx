@@ -20,11 +20,17 @@ export default function DiscoverPage() {
   const [matches, setMatches] = useState<MatchRecommendation[]>([]);
   const [sentIds, setSentIds] = useState<Set<string>>(new Set());
   const [cityFilter, setCityFilter] = useState('');
+  const [genderFilter, setGenderFilter] = useState('');
+  const [nameFilter, setNameFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
-  const loadMatches = (city = '') => {
+  const loadMatches = (city = cityFilter, gender = genderFilter, name = nameFilter) => {
     setLoading(true);
-    const query = city.trim() ? `?city=${encodeURIComponent(city.trim())}` : '';
+    const params = new URLSearchParams();
+    if (city.trim()) params.set('city', city.trim());
+    if (gender) params.set('gender', gender);
+    if (name.trim()) params.set('name', name.trim());
+    const query = params.toString() ? `?${params.toString()}` : '';
     Promise.all([
       apiFetch<MatchRecommendation[]>(`/matching/discover${query}`),
       apiFetch<{ receiverId: string; status: string }[]>('/chat/connections/sent').catch(() => []),
@@ -66,7 +72,26 @@ export default function DiscoverPage() {
             </p>
           </div>
 
-          <form onSubmit={handleSearch} className="flex items-center gap-2">
+          <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={nameFilter}
+              onChange={(e) => setNameFilter(e.target.value)}
+              placeholder="Search by name"
+              className="w-36 rounded-full border border-[#E2DDD5] bg-white px-3.5 py-2 text-xs outline-none focus:border-[#7C6A9A]"
+            />
+            <select
+              value={genderFilter}
+              onChange={(e) => {
+                setGenderFilter(e.target.value);
+                loadMatches(cityFilter, e.target.value);
+              }}
+              className="rounded-full border border-[#E2DDD5] bg-white px-3 py-2 text-xs text-[#5A5560] outline-none focus:border-[#7C6A9A]"
+            >
+              <option value="">All Genders</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
             <div className="relative">
               <MapPin className="absolute left-3 top-2.5 h-4 w-4 text-[#7A7480]" />
               <input
@@ -133,7 +158,7 @@ export default function DiscoverPage() {
                   )}
 
                   {m.commonTags.length > 0 && (
-                    <div className="mt-4 flex flex-wrap gap-1.5">
+                    <div className="mb-4 mt-4 flex flex-wrap gap-1.5">
                       {m.commonTags.map((tag) => (
                         <span
                           key={tag}

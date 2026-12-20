@@ -21,8 +21,8 @@ let MatchingController = class MatchingController {
     constructor(matchingService) {
         this.matchingService = matchingService;
     }
-    discover(req, city) {
-        return this.matchingService.getRecommendations(req.user.userId, city);
+    discover(req, city, gender, name) {
+        return this.matchingService.getRecommendations(req.user.userId, city, gender, name);
     }
 };
 exports.MatchingController = MatchingController;
@@ -30,8 +30,10 @@ __decorate([
     (0, common_1.Get)('discover'),
     __param(0, (0, common_1.Req)()),
     __param(1, (0, common_1.Query)('city')),
+    __param(2, (0, common_1.Query)('gender')),
+    __param(3, (0, common_1.Query)('name')),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:paramtypes", [Object, String, String, String]),
     __metadata("design:returntype", void 0)
 ], MatchingController.prototype, "discover", null);
 exports.MatchingController = MatchingController = __decorate([

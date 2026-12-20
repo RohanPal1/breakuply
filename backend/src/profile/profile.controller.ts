@@ -20,6 +20,7 @@ import { ProfileService } from './profile.service';
 
 class UpdateProfileDto {
   @IsOptional() @IsString() displayName?: string;
+  @IsOptional() @IsString() gender?: string;
   @IsOptional() @IsString() city?: string;
   @IsOptional() @IsString() bio?: string;
   @IsOptional() @IsArray() @IsString({ each: true }) languages?: string[];

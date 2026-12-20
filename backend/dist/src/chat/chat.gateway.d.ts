@@ -32,12 +32,12 @@ export declare class ChatGateway implements OnGatewayDisconnect {
         replyToText?: string;
     }): Promise<{
         id: string;
+        senderId: string;
         createdAt: Date;
-        isRead: boolean;
+        conversationId: string;
         content: string;
         imageUrl: string | null;
-        senderId: string;
-        conversationId: string;
         replyToText: string | null;
+        isRead: boolean;
     }>;
 }

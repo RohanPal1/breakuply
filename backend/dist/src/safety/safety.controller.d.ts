@@ -40,8 +40,8 @@ export declare class SafetyController {
     }, dto: FeedbackDto): Promise<{
         id: string;
         createdAt: Date;
-        message: string;
         userId: string;
+        message: string;
         category: string;
     }>;
     getMyFeedback(req: {
@@ -51,8 +51,35 @@ export declare class SafetyController {
     }): Promise<{
         id: string;
         createdAt: Date;
-        message: string;
         userId: string;
+        message: string;
+        category: string;
+    }[]>;
+    getAllReports(): Promise<({
+        reporter: {
+            profile: {
+                displayName: string;
+            } | null;
+        };
+        reportedUser: {
+            profile: {
+                displayName: string;
+            } | null;
+        };
+    } & {
+        id: string;
+        status: import("@prisma/client").$Enums.ReportStatus;
+        createdAt: Date;
+        reason: string;
+        details: string | null;
+        reporterId: string;
+        reportedUserId: string;
+    })[]>;
+    getAllFeedback(): Promise<{
+        id: string;
+        createdAt: Date;
+        userId: string;
+        message: string;
         category: string;
     }[]>;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Camera, Edit3, Globe, Heart, Lock, MapPin, MessageSquare, ShieldCheck, Trash2, X } from 'lucide-react';
+import { Camera, Edit3, Globe, Heart, Lock, MapPin, MessageSquare, Pencil, ShieldCheck, Trash2, X } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { apiFetch, getImageUrl, getToken } from '@/lib/api';
 
@@ -17,11 +17,17 @@ interface UserPost {
   _count?: { likes: number; comments: number };
 }
 
+interface ConnectedUser {
+  id: string;
+  profile: { displayName: string; avatarUrl?: string | null } | null;
+}
+
 interface UserProfileData {
   id: string;
   email: string;
   isAdultVerified: boolean;
   connectionsCount: number;
+  connections?: ConnectedUser[];
   postsCount: number;
   posts: UserPost[];
   profile: {
@@ -44,6 +50,13 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [openPostId, setOpenPostId] = useState<string | null>(null);
   const [modalPost, setModalPost] = useState<UserPost | null>(null);
+  const [showConnections, setShowConnections] = useState(false);
+  const [connSearch, setConnSearch] = useState('');
+  const [postTab, setPostTab] = useState<'mine' | 'liked' | 'saved'>('mine');
+  const [likedPosts, setLikedPosts] = useState<UserPost[]>([]);
+  const [savedPosts, setSavedPosts] = useState<UserPost[]>([]);
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editContent, setEditContent] = useState('');
   const [comments, setComments] = useState<Record<string, { id: string; content: string; authorDisplayName: string }[]>>({});
 
   const loadProfile = () => {
@@ -55,6 +68,8 @@ export default function ProfilePage() {
 
   useEffect(() => {
     loadProfile();
+    apiFetch<UserPost[]>('/community/liked').then(setLikedPosts).catch(() => {});
+    apiFetch<UserPost[]>('/community/saved').then(setSavedPosts).catch(() => {});
   }, []);
 
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -97,6 +112,21 @@ export default function ProfilePage() {
       ...prev,
       [postId]: (prev[postId] ?? []).filter((c) => c.id !== commentId),
     }));
+    loadProfile();
+  };
+
+  const saveEditPost = async (postId: string) => {
+    if (!editContent.trim()) return;
+    await apiFetch(`/community/posts/${postId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ content: editContent.trim() }),
+    });
+    setEditingPostId(null);
+    loadProfile();
+  };
+
+  const deleteOwnPost = async (postId: string) => {
+    await apiFetch(`/community/posts/${postId}`, { method: 'DELETE' });
     loadProfile();
   };
 
@@ -199,12 +229,16 @@ export default function ProfilePage() {
                       <span className="text-base font-bold text-[#2D2A32]">{data.postsCount}</span>{' '}
                       <span className="text-xs text-[#7A7480]">posts</span>
                     </div>
-                    <div>
+                    <button
+                      type="button"
+                      onClick={() => setShowConnections(!showConnections)}
+                      className="text-left hover:underline"
+                    >
                       <span className="text-base font-bold text-[#2D2A32]">
                         {data.connectionsCount}
                       </span>{' '}
                       <span className="text-xs text-[#7A7480]">connections</span>
-                    </div>
+                    </button>
                   </div>
 
                   {data.profile?.bio && (
@@ -229,18 +263,106 @@ export default function ProfilePage() {
               </div>
             </section>
 
+            {showConnections && (
+              <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+                <div className="w-full max-w-md overflow-hidden rounded-3xl bg-white shadow-2xl">
+                  <div className="flex items-center justify-between border-b border-[#EFECE6] px-5 py-3.5">
+                    <h2 className="text-sm font-bold text-[#2D2A32]">
+                      Connections ({data.connectionsCount})
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => setShowConnections(false)}
+                      className="rounded-full p-1 text-[#7A7480] hover:bg-[#FAF8F5]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+
+                  <div className="border-b border-[#EFECE6] px-4 py-2.5">
+                    <input
+                      type="text"
+                      value={connSearch}
+                      onChange={(e) => setConnSearch(e.target.value)}
+                      placeholder="Search connections..."
+                      className="w-full rounded-xl bg-[#FAF8F5] px-3.5 py-2 text-xs outline-none focus:ring-1 focus:ring-[#7C6A9A]"
+                    />
+                  </div>
+
+                  <div className="max-h-80 space-y-1 overflow-y-auto p-3">
+                    {!data.connections || data.connections.length === 0 ? (
+                      <p className="py-8 text-center text-xs text-[#7A7480]">No connections yet.</p>
+                    ) : (
+                      data.connections
+                        .filter((c) =>
+                          (c.profile?.displayName ?? 'Member')
+                            .toLowerCase()
+                            .includes(connSearch.toLowerCase()),
+                        )
+                        .map((c) => (
+                          <div
+                            key={c.id}
+                            className="flex items-center justify-between rounded-2xl px-3 py-2 hover:bg-[#FAF8F5]"
+                          >
+                            <Link
+                              href={`/profile/${c.id}`}
+                              onClick={() => setShowConnections(false)}
+                              className="flex items-center gap-3"
+                            >
+                              {c.profile?.avatarUrl ? (
+                                <img
+                                  src={getImageUrl(c.profile.avatarUrl)}
+                                  alt={c.profile.displayName}
+                                  className="h-10 w-10 rounded-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F3EFF8] text-sm font-bold text-[#7C6A9A]">
+                                  {(c.profile?.displayName ?? 'M').charAt(0).toUpperCase()}
+                                </div>
+                              )}
+                              <span className="text-sm font-semibold text-[#2D2A32]">
+                                {c.profile?.displayName ?? 'Member'}
+                              </span>
+                            </Link>
+                            <Link
+                              href={`/profile/${c.id}`}
+                              onClick={() => setShowConnections(false)}
+                              className="rounded-xl border border-[#E2DDD5] px-3 py-1.5 text-xs font-medium text-[#5A5560] hover:bg-white"
+                            >
+                              View
+                            </Link>
+                          </div>
+                        ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Posts Grid */}
             <section>
-              <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#7A7480]">
-                Your Posts
-              </h2>
-              {data.posts.length === 0 ? (
+              <div className="mb-3 flex items-center gap-2">
+                {(['mine', 'liked', 'saved'] as const).map((t) => (
+                  <button
+                    key={t}
+                    onClick={() => setPostTab(t)}
+                    className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                      postTab === t
+                        ? 'bg-[#7C6A9A] text-white'
+                        : 'border border-[#E2DDD5] bg-white text-[#5A5560]'
+                    }`}
+                  >
+                    {t === 'mine' ? 'Your Posts' : t === 'liked' ? 'Liked' : 'Saved'}
+                  </button>
+                ))}
+              </div>
+              {(postTab === 'mine' ? data.posts : postTab === 'liked' ? likedPosts : savedPosts).length === 0 ? (
                 <div className="rounded-3xl border border-[#E8E2D9] bg-white p-8 text-center text-sm text-[#7A7480]">
-                  You haven&apos;t shared any posts yet.
+                  No posts here yet.
                 </div>
               ) : (
                 <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
-                  {data.posts.map((post) => (
+                  {(postTab === 'mine' ? data.posts : postTab === 'liked' ? likedPosts : savedPosts).map((post) => (
                     <div
                       key={post.id}
                       className="overflow-hidden rounded-2xl border border-[#E8E2D9] bg-white"
@@ -255,10 +377,62 @@ export default function ProfilePage() {
                         </Link>
                       )}
                       <div className="p-3.5">
-                        <span className="rounded-full bg-[#F3EFF8] px-2 py-0.5 text-[10px] font-semibold text-[#7C6A9A]">
-                          {post.topic}
-                        </span>
-                        <p className="mt-2 line-clamp-3 text-xs text-[#3D3944]">{post.content}</p>
+                        <div className="flex items-center justify-between">
+                          <span className="rounded-full bg-[#F3EFF8] px-2 py-0.5 text-[10px] font-semibold text-[#7C6A9A]">
+                            {post.topic}
+                          </span>
+                          {postTab === 'mine' && (
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingPostId(post.id);
+                                  setEditContent(post.content);
+                                }}
+                                title="Edit post"
+                                className="text-[#9E98A6] hover:text-[#7C6A9A]"
+                              >
+                                <Pencil className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => deleteOwnPost(post.id)}
+                                title="Delete post"
+                                className="text-[#9E98A6] hover:text-red-500"
+                              >
+                                <Trash2 className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                        {editingPostId === post.id ? (
+                          <div className="mt-2 space-y-2">
+                            <textarea
+                              rows={2}
+                              value={editContent}
+                              onChange={(e) => setEditContent(e.target.value)}
+                              className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] p-2 text-xs outline-none"
+                            />
+                            <div className="flex justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setEditingPostId(null)}
+                                className="rounded-lg bg-[#EFECE6] px-2.5 py-1 text-[11px] text-[#5A5560]"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => saveEditPost(post.id)}
+                                className="rounded-lg bg-[#7C6A9A] px-2.5 py-1 text-[11px] font-semibold text-white"
+                              >
+                                Save
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <p className="mt-2 line-clamp-3 text-xs text-[#3D3944]">{post.content}</p>
+                        )}
                         <div className="mt-3 flex items-center gap-4 border-t border-[#EFECE6] pt-2 text-[11px] text-[#7A7480]">
                           <span className="flex items-center gap-1">
                             <Heart className="h-3.5 w-3.5 text-[#C85A5A]" />

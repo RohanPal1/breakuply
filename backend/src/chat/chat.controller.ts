@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Req, UseGuards } from '@nestjs/common';
 import { IsBoolean, IsOptional, IsString } from 'class-validator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ChatService } from './chat.service';
@@ -23,6 +23,14 @@ export class ChatController {
     @Body() dto: ConnectDto,
   ) {
     return this.chatService.sendConnectionRequest(req.user.userId, receiverId, dto.message);
+  }
+
+  @Delete('connect/:targetUserId')
+  removeConnection(
+    @Req() req: { user: { userId: string } },
+    @Param('targetUserId') targetUserId: string,
+  ) {
+    return this.chatService.removeConnection(req.user.userId, targetUserId);
   }
 
   @Post('connections/:connectionId/respond')

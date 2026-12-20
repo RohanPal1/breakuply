@@ -27,6 +27,7 @@ const HOBBIES = ['Music', 'Travel', 'Fitness', 'Books', 'Cooking', 'Gaming', 'Ar
 export default function OnboardingPage() {
   const router = useRouter();
   const [city, setCity] = useState('');
+  const [gender, setGender] = useState('Male');
   const [bio, setBio] = useState('');
   const [selectedHobbies, setSelectedHobbies] = useState<string[]>([]);
   const [duration, setDuration] = useState('1-3 years');
@@ -46,6 +47,7 @@ export default function OnboardingPage() {
         method: 'PUT',
         body: JSON.stringify({
           city,
+          gender,
           bio,
           hobbies: selectedHobbies,
           showLocation: Boolean(city),
@@ -90,6 +92,21 @@ export default function OnboardingPage() {
                   placeholder="e.g. Delhi, Bengaluru"
                   className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3.5 py-2 text-sm outline-none focus:border-[#7C6A9A]"
                 />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#5A5560]">
+                  Gender
+                </label>
+                <select
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] px-3.5 py-2 text-sm outline-none focus:border-[#7C6A9A]"
+                >
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Non-binary">Non-binary</option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium text-[#5A5560]">

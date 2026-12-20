@@ -40,6 +40,9 @@ let ChatController = class ChatController {
     sendRequest(req, receiverId, dto) {
         return this.chatService.sendConnectionRequest(req.user.userId, receiverId, dto.message);
     }
+    removeConnection(req, targetUserId) {
+        return this.chatService.removeConnection(req.user.userId, targetUserId);
+    }
     respond(req, connectionId, dto) {
         return this.chatService.respondToConnection(req.user.userId, connectionId, dto.accept);
     }
@@ -78,6 +81,14 @@ __decorate([
     __metadata("design:paramtypes", [Object, String, ConnectDto]),
     __metadata("design:returntype", void 0)
 ], ChatController.prototype, "sendRequest", null);
+__decorate([
+    (0, common_1.Delete)('connect/:targetUserId'),
+    __param(0, (0, common_1.Req)()),
+    __param(1, (0, common_1.Param)('targetUserId')),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object, String]),
+    __metadata("design:returntype", void 0)
+], ChatController.prototype, "removeConnection", null);
 __decorate([
     (0, common_1.Post)('connections/:connectionId/respond'),
     __param(0, (0, common_1.Req)()),

@@ -38,4 +38,22 @@ export class SafetyService {
       orderBy: { createdAt: 'desc' },
     });
   }
+
+  async getAllReports() {
+    return this.prisma.report.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+      include: {
+        reporter: { select: { profile: { select: { displayName: true } } } },
+        reportedUser: { select: { profile: { select: { displayName: true } } } },
+      },
+    });
+  }
+
+  async getAllFeedback() {
+    return this.prisma.feedback.findMany({
+      orderBy: { createdAt: 'desc' },
+      take: 50,
+    });
+  }
 }

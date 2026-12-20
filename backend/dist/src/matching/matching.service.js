@@ -21,16 +21,16 @@ let MatchingService = class MatchingService {
         this.prisma = prisma;
         this.redis = redis;
     }
-    async getRecommendations(userId, city) {
-        const cacheKey = `matches:${userId}:${city || 'all'}`;
+    async getRecommendations(userId, city, gender, name) {
+        const cacheKey = `matches:${userId}:${city || 'all'}:${gender || 'all'}:${name || 'all'}`;
         const cached = await this.redis.getJson(cacheKey);
         if (cached)
             return cached;
-        const recommendations = await this.computeMatches(userId, city);
+        const recommendations = await this.computeMatches(userId, city, gender, name);
         await this.redis.setJson(cacheKey, recommendations, 300);
         return recommendations;
     }
-    async computeMatches(userId, city) {
+    async computeMatches(userId, city, gender, name) {
         const currentUser = await this.prisma.user.findUnique({
             where: { id: userId },
             include: { profile: true, breakupProfile: true },
@@ -52,9 +52,13 @@ let MatchingService = class MatchingService {
                 id: { not: userId, notIn: excludedIds },
                 status: client_1.UserStatus.ACTIVE,
                 isAdultVerified: true,
-                profile: city
-                    ? { is: { city: { contains: city, mode: 'insensitive' }, showLocation: true } }
-                    : { isNot: null },
+                profile: {
+                    is: {
+                        ...(city ? { city: { contains: city, mode: 'insensitive' }, showLocation: true } : {}),
+                        ...(gender ? { gender } : {}),
+                        ...(name ? { displayName: { contains: name, mode: 'insensitive' } } : {}),
+                    },
+                },
             },
             include: { profile: true, breakupProfile: true },
             take: 100,

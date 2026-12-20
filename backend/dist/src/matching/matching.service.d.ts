@@ -15,7 +15,7 @@ export declare class MatchingService {
     private readonly prisma;
     private readonly redis;
     constructor(prisma: PrismaService, redis: RedisService);
-    getRecommendations(userId: string, city?: string): Promise<MatchRecommendation[]>;
-    computeMatches(userId: string, city?: string): Promise<MatchRecommendation[]>;
+    getRecommendations(userId: string, city?: string, gender?: string, name?: string): Promise<MatchRecommendation[]>;
+    computeMatches(userId: string, city?: string, gender?: string, name?: string): Promise<MatchRecommendation[]>;
     private calculateCompatibility;
 }

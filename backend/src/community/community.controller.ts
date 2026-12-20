@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Put,
   Query,
   Req,
   UploadedFile,
@@ -95,6 +96,11 @@ export class CommunityController {
     return this.communityService.getSavedPosts(req.user.userId);
   }
 
+  @Get('liked')
+  getLiked(@Req() req: { user: { userId: string } }) {
+    return this.communityService.getLikedPosts(req.user.userId);
+  }
+
   @Post('posts/:postId/comments')
   addComment(
     @Param('postId') postId: string,
@@ -117,6 +123,15 @@ export class CommunityController {
   @Delete('posts/:postId')
   deletePost(@Param('postId') postId: string, @Req() req: { user: { userId: string } }) {
     return this.communityService.deletePost(postId, req.user.userId);
+  }
+
+  @Put('posts/:postId')
+  updatePost(
+    @Param('postId') postId: string,
+    @Req() req: { user: { userId: string } },
+    @Body() body: { content: string; topic?: string },
+  ) {
+    return this.communityService.updatePost(postId, req.user.userId, body.content, body.topic);
   }
 
   @Delete('comments/:commentId')

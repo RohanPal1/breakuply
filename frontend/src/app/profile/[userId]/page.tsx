@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { ArrowLeft, Ban, Lock, MapPin } from 'lucide-react';
+import { ArrowLeft, Ban, Check, Lock, MapPin, MessageCircle, UserPlus } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { apiFetch, getImageUrl } from '@/lib/api';
 
@@ -21,6 +21,7 @@ interface PublicProfile {
   avatarUrl?: string | null;
   isPublic: boolean;
   canViewDetails: boolean;
+  connectionStatus?: 'NONE' | 'PENDING' | 'ACCEPTED';
   connectionsCount: number;
   postsCount: number;
   posts: UserPost[];
@@ -52,6 +53,21 @@ function UserProfileContent() {
     if (!profile) return;
     await apiFetch(`/safety/block/${profile.id}`, { method: 'POST' });
     router.push('/discover');
+  };
+
+  const handleConnect = async () => {
+    if (!profile) return;
+    await apiFetch(`/chat/connect/${profile.id}`, {
+      method: 'POST',
+      body: JSON.stringify({ message: 'Hi! Would love to connect.' }),
+    });
+    setProfile({ ...profile, connectionStatus: 'PENDING' });
+  };
+
+  const handleRemoveConnection = async () => {
+    if (!profile) return;
+    await apiFetch(`/chat/connect/${profile.id}`, { method: 'DELETE' });
+    setProfile({ ...profile, connectionStatus: 'NONE' });
   };
 
   return (
@@ -98,12 +114,45 @@ function UserProfileContent() {
                       )}
                     </div>
 
-                    <button
-                      onClick={handleBlock}
-                      className="flex items-center gap-1.5 rounded-full border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                    >
-                      <Ban className="h-3.5 w-3.5" /> Block
-                    </button>
+                    <div className="flex gap-2">
+                      {profile.connectionStatus === 'ACCEPTED' ? (
+                        <>
+                          <button
+                            onClick={() => router.push(`/chat?userId=${profile.id}`)}
+                            className="flex items-center gap-1.5 rounded-full bg-[#6B8E6B] px-4 py-1.5 text-xs font-semibold text-white"
+                          >
+                            <MessageCircle className="h-3.5 w-3.5" /> Message
+                          </button>
+                          <button
+                            onClick={handleRemoveConnection}
+                            className="flex items-center gap-1.5 rounded-full border border-[#E2DDD5] px-3 py-1.5 text-xs font-medium text-[#5A5560] hover:bg-[#FAF8F5]"
+                          >
+                            Unfriend
+                          </button>
+                        </>
+                      ) : profile.connectionStatus === 'PENDING' ? (
+                        <button
+                          onClick={handleRemoveConnection}
+                          title="Click to cancel request"
+                          className="flex items-center gap-1.5 rounded-full bg-[#F4F7F4] px-4 py-1.5 text-xs font-semibold text-[#4A5A4A] hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Check className="h-3.5 w-3.5" /> Requested (Cancel)
+                        </button>
+                      ) : (
+                        <button
+                          onClick={handleConnect}
+                          className="flex items-center gap-1.5 rounded-full bg-[#7C6A9A] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#6A5888]"
+                        >
+                          <UserPlus className="h-3.5 w-3.5" /> Connect
+                        </button>
+                      )}
+                      <button
+                        onClick={handleBlock}
+                        className="flex items-center gap-1.5 rounded-full border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                      >
+                        <Ban className="h-3.5 w-3.5" /> Block
+                      </button>
+                    </div>
                   </div>
 
                   <div className="mt-4 flex justify-center gap-8 border-y border-[#EFECE6] py-3 sm:justify-start">

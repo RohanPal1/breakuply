@@ -6,21 +6,24 @@ export declare class ChatService {
     constructor(prisma: PrismaService, notifications: NotificationsService);
     sendConnectionRequest(senderId: string, receiverId: string, message?: string): Promise<{
         id: string;
+        senderId: string;
+        receiverId: string;
+        message: string | null;
         status: import("@prisma/client").$Enums.ConnectionStatus;
         createdAt: Date;
         updatedAt: Date;
-        message: string | null;
-        senderId: string;
-        receiverId: string;
+    }>;
+    removeConnection(userId: string, targetUserId: string): Promise<{
+        removed: boolean;
     }>;
     respondToConnection(userId: string, connectionId: string, accept: boolean): Promise<{
         id: string;
+        senderId: string;
+        receiverId: string;
+        message: string | null;
         status: import("@prisma/client").$Enums.ConnectionStatus;
         createdAt: Date;
         updatedAt: Date;
-        message: string | null;
-        senderId: string;
-        receiverId: string;
     }>;
     getPendingRequests(userId: string): Promise<({
         sender: {
@@ -31,18 +34,18 @@ export declare class ChatService {
         };
     } & {
         id: string;
+        senderId: string;
+        receiverId: string;
+        message: string | null;
         status: import("@prisma/client").$Enums.ConnectionStatus;
         createdAt: Date;
         updatedAt: Date;
-        message: string | null;
-        senderId: string;
-        receiverId: string;
     })[]>;
     getSentRequests(userId: string): Promise<{
         id: string;
+        receiverId: string;
         status: import("@prisma/client").$Enums.ConnectionStatus;
         createdAt: Date;
-        receiverId: string;
         receiver: {
             id: string;
             profile: {
@@ -53,13 +56,13 @@ export declare class ChatService {
     getConversations(userId: string): Promise<({
         messages: {
             id: string;
+            senderId: string;
             createdAt: Date;
-            isRead: boolean;
+            conversationId: string;
             content: string;
             imageUrl: string | null;
-            senderId: string;
-            conversationId: string;
             replyToText: string | null;
+            isRead: boolean;
         }[];
         members: ({
             user: {
@@ -71,8 +74,8 @@ export declare class ChatService {
         } & {
             id: string;
             userId: string;
-            joinedAt: Date;
             conversationId: string;
+            joinedAt: Date;
         })[];
     } & {
         id: string;
@@ -80,23 +83,23 @@ export declare class ChatService {
     })[]>;
     getMessages(userId: string, conversationId: string): Promise<{
         id: string;
+        senderId: string;
         createdAt: Date;
-        isRead: boolean;
+        conversationId: string;
         content: string;
         imageUrl: string | null;
-        senderId: string;
-        conversationId: string;
         replyToText: string | null;
+        isRead: boolean;
     }[]>;
     saveMessage(userId: string, conversationId: string, content: string, imageUrl?: string, replyToText?: string): Promise<{
         id: string;
+        senderId: string;
         createdAt: Date;
-        isRead: boolean;
+        conversationId: string;
         content: string;
         imageUrl: string | null;
-        senderId: string;
-        conversationId: string;
         replyToText: string | null;
+        isRead: boolean;
     }>;
     getUnreadCount(userId: string): Promise<{
         count: number;

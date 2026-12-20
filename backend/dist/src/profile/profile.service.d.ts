@@ -9,17 +9,24 @@ export declare class ProfileService {
     constructor(prisma: PrismaService, redis: RedisService, matchingQueue: Queue);
     getMyProfile(userId: string): Promise<{
         connectionsCount: number;
+        connections: {
+            id: string;
+            profile: {
+                displayName: string;
+                avatarUrl: string | null;
+            } | null;
+        }[];
         postsCount: number;
         posts: {
             id: string;
+            topic: string;
+            content: string;
+            imageUrl: string | null;
             createdAt: Date;
             _count: {
                 comments: number;
                 likes: number;
             };
-            topic: string;
-            content: string;
-            imageUrl: string | null;
         }[];
         id?: string | undefined;
         email?: string | null | undefined;
@@ -28,6 +35,7 @@ export declare class ProfileService {
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            userId: string;
             displayName: string;
             avatarUrl: string | null;
             isPublic: boolean;
@@ -40,25 +48,25 @@ export declare class ProfileService {
             communicationPref: string;
             connectionModes: import("@prisma/client").$Enums.ConnectionMode[];
             showLocation: boolean;
-            userId: string;
         } | null | undefined;
         breakupProfile?: {
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            userId: string;
             duration: string | null;
             breakupDate: Date | null;
             breakupReason: string | null;
             emotionalStage: string | null;
             tags: string[];
             isVisibleToMatches: boolean;
-            userId: string;
         } | null | undefined;
     }>;
     updateAvatar(userId: string, avatarUrl: string): Promise<{
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        userId: string;
         displayName: string;
         avatarUrl: string | null;
         isPublic: boolean;
@@ -71,7 +79,6 @@ export declare class ProfileService {
         communicationPref: string;
         connectionModes: import("@prisma/client").$Enums.ConnectionMode[];
         showLocation: boolean;
-        userId: string;
     }>;
     getPublicProfile(viewerId: string, targetUserId: string): Promise<{
         id: string;
@@ -79,14 +86,15 @@ export declare class ProfileService {
         avatarUrl: string | null;
         isPublic: boolean;
         canViewDetails: boolean;
+        connectionStatus: string;
         connectionsCount: number;
         postsCount: number;
         posts: {
             id: string;
-            createdAt: Date;
             topic: string;
             content: string;
             imageUrl: string | null;
+            createdAt: Date;
         }[];
         city: string | null;
         bio: string | null;
@@ -101,6 +109,7 @@ export declare class ProfileService {
     }>;
     updateProfile(userId: string, data: {
         displayName?: string;
+        gender?: string;
         city?: string;
         bio?: string;
         languages?: string[];
@@ -113,6 +122,7 @@ export declare class ProfileService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        userId: string;
         displayName: string;
         avatarUrl: string | null;
         isPublic: boolean;
@@ -125,7 +135,6 @@ export declare class ProfileService {
         communicationPref: string;
         connectionModes: import("@prisma/client").$Enums.ConnectionMode[];
         showLocation: boolean;
-        userId: string;
     }>;
     updateBreakupProfile(userId: string, data: {
         duration?: string;
@@ -138,12 +147,12 @@ export declare class ProfileService {
         id: string;
         createdAt: Date;
         updatedAt: Date;
+        userId: string;
         duration: string | null;
         breakupDate: Date | null;
         breakupReason: string | null;
         emotionalStage: string | null;
         tags: string[];
         isVisibleToMatches: boolean;
-        userId: string;
     }>;
 }

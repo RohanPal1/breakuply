@@ -7,13 +7,13 @@ export declare class CommunityService {
     constructor(prisma: PrismaService, notifications: NotificationsService);
     createPost(authorId: string, topic: string, content: string, isAnonymous?: boolean, visibility?: PostVisibility, imageUrl?: string): Promise<{
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
         topic: string;
         content: string;
         imageUrl: string | null;
         isAnonymous: boolean;
         visibility: import("@prisma/client").$Enums.PostVisibility;
+        createdAt: Date;
+        updatedAt: Date;
         authorId: string;
     }>;
     getFeed(userId: string, topic?: string): Promise<{
@@ -47,11 +47,22 @@ export declare class CommunityService {
         likesCount: number;
         createdAt: Date;
     }[]>;
+    getLikedPosts(userId: string): Promise<{
+        id: string;
+        topic: string;
+        content: string;
+        imageUrl: string | null;
+        isAnonymous: boolean;
+        authorDisplayName: string;
+        commentCount: number;
+        likesCount: number;
+        createdAt: Date;
+    }[]>;
     addComment(postId: string, authorId: string, content: string, isAnonymous?: boolean): Promise<{
         id: string;
-        createdAt: Date;
         content: string;
         isAnonymous: boolean;
+        createdAt: Date;
         authorId: string;
         postId: string;
     }>;
@@ -71,6 +82,17 @@ export declare class CommunityService {
     }>;
     deletePost(postId: string, userId: string): Promise<{
         deleted: boolean;
+    }>;
+    updatePost(postId: string, userId: string, content: string, topic?: string): Promise<{
+        id: string;
+        topic: string;
+        content: string;
+        imageUrl: string | null;
+        isAnonymous: boolean;
+        visibility: import("@prisma/client").$Enums.PostVisibility;
+        createdAt: Date;
+        updatedAt: Date;
+        authorId: string;
     }>;
     deleteComment(commentId: string, userId: string): Promise<{
         deleted: boolean;

@@ -23,6 +23,7 @@ const jwt_auth_guard_1 = require("../auth/jwt-auth.guard");
 const profile_service_1 = require("./profile.service");
 class UpdateProfileDto {
     displayName;
+    gender;
     city;
     bio;
     languages;
@@ -37,6 +38,11 @@ __decorate([
     (0, class_validator_1.IsString)(),
     __metadata("design:type", String)
 ], UpdateProfileDto.prototype, "displayName", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateProfileDto.prototype, "gender", void 0);
 __decorate([
     (0, class_validator_1.IsOptional)(),
     (0, class_validator_1.IsString)(),

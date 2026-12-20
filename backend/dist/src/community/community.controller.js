@@ -95,6 +95,9 @@ let CommunityController = class CommunityController {
     getSaved(req) {
         return this.communityService.getSavedPosts(req.user.userId);
     }
+    getLiked(req) {
+        return this.communityService.getLikedPosts(req.user.userId);
+    }
     addComment(postId, req, dto) {
         return this.communityService.addComment(postId, req.user.userId, dto.content, dto.isAnonymous ?? true);
     }
@@ -103,6 +106,9 @@ let CommunityController = class CommunityController {
     }
     deletePost(postId, req) {
         return this.communityService.deletePost(postId, req.user.userId);
+    }
+    updatePost(postId, req, body) {
+        return this.communityService.updatePost(postId, req.user.userId, body.content, body.topic);
     }
     deleteComment(commentId, req) {
         return this.communityService.deleteComment(commentId, req.user.userId);
@@ -172,6 +178,13 @@ __decorate([
     __metadata("design:returntype", void 0)
 ], CommunityController.prototype, "getSaved", null);
 __decorate([
+    (0, common_1.Get)('liked'),
+    __param(0, (0, common_1.Req)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Object]),
+    __metadata("design:returntype", void 0)
+], CommunityController.prototype, "getLiked", null);
+__decorate([
     (0, common_1.Post)('posts/:postId/comments'),
     __param(0, (0, common_1.Param)('postId')),
     __param(1, (0, common_1.Req)()),
@@ -195,6 +208,15 @@ __decorate([
     __metadata("design:paramtypes", [String, Object]),
     __metadata("design:returntype", void 0)
 ], CommunityController.prototype, "deletePost", null);
+__decorate([
+    (0, common_1.Put)('posts/:postId'),
+    __param(0, (0, common_1.Param)('postId')),
+    __param(1, (0, common_1.Req)()),
+    __param(2, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [String, Object, Object]),
+    __metadata("design:returntype", void 0)
+], CommunityController.prototype, "updatePost", null);
 __decorate([
     (0, common_1.Delete)('comments/:commentId'),
     __param(0, (0, common_1.Param)('commentId')),

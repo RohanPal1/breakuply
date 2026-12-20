@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Bookmark, Flag, Heart, ImagePlus, MessageSquare, Send, Trash2, X } from 'lucide-react';
+import { Bookmark, Flag, Heart, ImagePlus, MessageSquare, Pencil, Send, Trash2, X } from 'lucide-react';
 import Navbar from '@/components/Navbar';
 import { apiFetch, getImageUrl, getToken } from '@/lib/api';
 
@@ -52,8 +52,10 @@ export default function CommunityPage() {
   const [topic, setTopic] = useState('Moving On');
   const [content, setContent] = useState('');
   const [imageUrl, setImageUrl] = useState<string | null>(null);
-  const [isAnonymous, setIsAnonymous] = useState(true);
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [posting, setPosting] = useState(false);
+  const [editingPostId, setEditingPostId] = useState<string | null>(null);
+  const [editContent, setEditContent] = useState('');
 
   const [openPostId, setOpenPostId] = useState<string | null>(null);
   const [comments, setComments] = useState<Record<string, CommentItem[]>>({});
@@ -161,6 +163,16 @@ export default function CommunityPage() {
 
   const deletePost = async (postId: string) => {
     await apiFetch(`/community/posts/${postId}`, { method: 'DELETE' });
+    loadPosts(tab, filterTopic);
+  };
+
+  const saveEditPost = async (postId: string) => {
+    if (!editContent.trim()) return;
+    await apiFetch(`/community/posts/${postId}`, {
+      method: 'PUT',
+      body: JSON.stringify({ content: editContent.trim() }),
+    });
+    setEditingPostId(null);
     loadPosts(tab, filterTopic);
   };
 
@@ -320,13 +332,25 @@ export default function CommunityPage() {
                       {post.topic}
                     </span>
                     {post.authorId && post.authorId === myUserId && (
-                      <button
-                        onClick={() => deletePost(post.id)}
-                        title="Delete post"
-                        className="text-[#9E98A6] hover:text-red-500"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <>
+                        <button
+                          onClick={() => {
+                            setEditingPostId(post.id);
+                            setEditContent(post.content);
+                          }}
+                          title="Edit post"
+                          className="text-[#9E98A6] hover:text-[#7C6A9A]"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          onClick={() => deletePost(post.id)}
+                          title="Delete post"
+                          className="text-[#9E98A6] hover:text-red-500"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </>
                     )}
                     {post.authorId && post.authorId !== myUserId && (
                       <button
@@ -340,7 +364,34 @@ export default function CommunityPage() {
                   </div>
                 </div>
 
-                <p className="mt-3 text-sm leading-relaxed text-[#3D3944]">{post.content}</p>
+                {editingPostId === post.id ? (
+                  <div className="mt-3 space-y-2">
+                    <textarea
+                      rows={2}
+                      value={editContent}
+                      onChange={(e) => setEditContent(e.target.value)}
+                      className="w-full rounded-xl border border-[#E2DDD5] bg-[#FAF8F5] p-2.5 text-sm outline-none"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setEditingPostId(null)}
+                        className="rounded-lg bg-[#EFECE6] px-3 py-1 text-xs text-[#5A5560]"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => saveEditPost(post.id)}
+                        className="rounded-lg bg-[#7C6A9A] px-3 py-1 text-xs font-semibold text-white"
+                      >
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-3 text-sm leading-relaxed text-[#3D3944]">{post.content}</p>
+                )}
 
                 {post.imageUrl && (
                   <Link href={`/posts/${post.id}`}>

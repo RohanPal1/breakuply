@@ -8,7 +8,12 @@ export class MatchingController {
   constructor(private readonly matchingService: MatchingService) {}
 
   @Get('discover')
-  discover(@Req() req: { user: { userId: string } }, @Query('city') city?: string) {
-    return this.matchingService.getRecommendations(req.user.userId, city);
+  discover(
+    @Req() req: { user: { userId: string } },
+    @Query('city') city?: string,
+    @Query('gender') gender?: string,
+    @Query('name') name?: string,
+  ) {
+    return this.matchingService.getRecommendations(req.user.userId, city, gender, name);
   }
 }

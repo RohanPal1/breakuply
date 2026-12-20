@@ -108,6 +108,31 @@ let CommunityService = class CommunityService {
             createdAt: post.createdAt,
         }));
     }
+    async getLikedPosts(userId) {
+        const liked = await this.prisma.postLike.findMany({
+            where: { userId },
+            orderBy: { createdAt: 'desc' },
+            include: {
+                post: {
+                    include: {
+                        author: { select: { id: true, profile: { select: { displayName: true } } } },
+                        _count: { select: { comments: true, likes: true } },
+                    },
+                },
+            },
+        });
+        return liked.map(({ post }) => ({
+            id: post.id,
+            topic: post.topic,
+            content: post.content,
+            imageUrl: post.imageUrl,
+            isAnonymous: post.isAnonymous,
+            authorDisplayName: post.isAnonymous ? 'Anonymous' : post.author.profile?.displayName ?? 'Member',
+            commentCount: post._count.comments,
+            likesCount: post._count.likes,
+            createdAt: post.createdAt,
+        }));
+    }
     async addComment(postId, authorId, content, isAnonymous = true) {
         const comment = await this.prisma.comment.create({
             data: { postId, authorId, content, isAnonymous },
@@ -157,6 +182,17 @@ let CommunityService = class CommunityService {
             throw new common_1.ForbiddenException('Not authorized.');
         await this.prisma.post.delete({ where: { id: postId } });
         return { deleted: true };
+    }
+    async updatePost(postId, userId, content, topic) {
+        const post = await this.prisma.post.findUnique({ where: { id: postId } });
+        if (!post)
+            throw new common_1.NotFoundException('Post not found.');
+        if (post.authorId !== userId)
+            throw new common_1.ForbiddenException('Not authorized.');
+        return this.prisma.post.update({
+            where: { id: postId },
+            data: { content, ...(topic ? { topic } : {}) },
+        });
     }
     async deleteComment(commentId, userId) {
         const comment = await this.prisma.comment.findUnique({

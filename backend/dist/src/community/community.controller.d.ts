@@ -29,13 +29,13 @@ export declare class CommunityController {
         };
     }, dto: CreatePostDto): Promise<{
         id: string;
-        createdAt: Date;
-        updatedAt: Date;
         topic: string;
         content: string;
         imageUrl: string | null;
         isAnonymous: boolean;
         visibility: import("@prisma/client").$Enums.PostVisibility;
+        createdAt: Date;
+        updatedAt: Date;
         authorId: string;
     }>;
     getFeed(req: {
@@ -103,15 +103,30 @@ export declare class CommunityController {
         likesCount: number;
         createdAt: Date;
     }[]>;
+    getLiked(req: {
+        user: {
+            userId: string;
+        };
+    }): Promise<{
+        id: string;
+        topic: string;
+        content: string;
+        imageUrl: string | null;
+        isAnonymous: boolean;
+        authorDisplayName: string;
+        commentCount: number;
+        likesCount: number;
+        createdAt: Date;
+    }[]>;
     addComment(postId: string, req: {
         user: {
             userId: string;
         };
     }, dto: CreateCommentDto): Promise<{
         id: string;
-        createdAt: Date;
         content: string;
         isAnonymous: boolean;
+        createdAt: Date;
         authorId: string;
         postId: string;
     }>;
@@ -127,6 +142,24 @@ export declare class CommunityController {
         };
     }): Promise<{
         deleted: boolean;
+    }>;
+    updatePost(postId: string, req: {
+        user: {
+            userId: string;
+        };
+    }, body: {
+        content: string;
+        topic?: string;
+    }): Promise<{
+        id: string;
+        topic: string;
+        content: string;
+        imageUrl: string | null;
+        isAnonymous: boolean;
+        visibility: import("@prisma/client").$Enums.PostVisibility;
+        createdAt: Date;
+        updatedAt: Date;
+        authorId: string;
     }>;
     deleteComment(commentId: string, req: {
         user: {

@@ -49,6 +49,17 @@ let ChatService = class ChatService {
         await this.notifications.create(receiverId, 'CONNECTION_REQUEST', `${senderName} sent you a connection request.`, `/profile/${senderId}`);
         return conn;
     }
+    async removeConnection(userId, targetUserId) {
+        await this.prisma.connection.deleteMany({
+            where: {
+                OR: [
+                    { senderId: userId, receiverId: targetUserId },
+                    { senderId: targetUserId, receiverId: userId },
+                ],
+            },
+        });
+        return { removed: true };
+    }
     async respondToConnection(userId, connectionId, accept) {
         const conn = await this.prisma.connection.findUnique({ where: { id: connectionId } });
         if (!conn)

@@ -41,4 +41,14 @@ export class SafetyController {
   getMyFeedback(@Req() req: { user: { userId: string } }) {
     return this.safetyService.getMyFeedback(req.user.userId);
   }
+
+  @Get('admin/reports')
+  getAllReports() {
+    return this.safetyService.getAllReports();
+  }
+
+  @Get('admin/feedback')
+  getAllFeedback() {
+    return this.safetyService.getAllFeedback();
+  }
 }

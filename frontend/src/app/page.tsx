@@ -87,7 +87,8 @@ export default function HomePage() {
 
       if (data.accessToken) {
         setToken(data.accessToken);
-        router.push(mode === 'register' ? '/onboarding' : '/discover');
+        const me = await apiFetch<{ breakupProfile: unknown }>('/profile/me').catch(() => null);
+        router.push(!me?.breakupProfile ? '/onboarding' : '/discover');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');

@@ -14,7 +14,7 @@ export class ProfileService {
   ) {}
 
   async getMyProfile(userId: string) {
-    const [user, connectionsCount, posts] = await Promise.all([
+    const [user, connections, posts] = await Promise.all([
       this.prisma.user.findUnique({
         where: { id: userId },
         select: {
@@ -25,10 +25,14 @@ export class ProfileService {
           breakupProfile: true,
         },
       }),
-      this.prisma.connection.count({
+      this.prisma.connection.findMany({
         where: {
           status: 'ACCEPTED',
           OR: [{ senderId: userId }, { receiverId: userId }],
+        },
+        include: {
+          sender: { select: { id: true, profile: { select: { displayName: true, avatarUrl: true } } } },
+          receiver: { select: { id: true, profile: { select: { displayName: true, avatarUrl: true } } } },
         },
       }),
       this.prisma.post.findMany({
@@ -45,9 +49,12 @@ export class ProfileService {
       }),
     ]);
 
+    const connectedUsers = connections.map((c) => (c.senderId === userId ? c.receiver : c.sender));
+
     return {
       ...user,
-      connectionsCount,
+      connectionsCount: connectedUsers.length,
+      connections: connectedUsers,
       postsCount: posts.length,
       posts,
     };
@@ -71,7 +78,7 @@ export class ProfileService {
     });
     if (blocked) throw new NotFoundException('Profile not found.');
 
-    const [user, connectionsCount, isConnected] = await Promise.all([
+    const [user, connectionsCount, existingConnection] = await Promise.all([
       this.prisma.user.findUnique({
         where: { id: targetUserId },
         select: {
@@ -89,7 +96,6 @@ export class ProfileService {
       }),
       this.prisma.connection.findFirst({
         where: {
-          status: 'ACCEPTED',
           OR: [
             { senderId: viewerId, receiverId: targetUserId },
             { senderId: targetUserId, receiverId: viewerId },
@@ -99,7 +105,13 @@ export class ProfileService {
     ]);
     if (!user || !user.profile) throw new NotFoundException('Profile not found.');
 
-    const canViewDetails = user.profile.isPublic || Boolean(isConnected) || viewerId === targetUserId;
+    const isConnected = existingConnection?.status === 'ACCEPTED';
+    const connectionStatus = isConnected
+      ? 'ACCEPTED'
+      : existingConnection?.status === 'PENDING'
+        ? 'PENDING'
+        : 'NONE';
+    const canViewDetails = user.profile.isPublic || isConnected || viewerId === targetUserId;
 
     const posts = canViewDetails
       ? await this.prisma.post.findMany({
@@ -115,6 +127,7 @@ export class ProfileService {
       avatarUrl: user.profile.avatarUrl,
       isPublic: user.profile.isPublic,
       canViewDetails,
+      connectionStatus,
       connectionsCount,
       postsCount: posts.length,
       posts,
@@ -138,6 +151,7 @@ export class ProfileService {
     userId: string,
     data: {
       displayName?: string;
+      gender?: string;
       city?: string;
       bio?: string;
       languages?: string[];
